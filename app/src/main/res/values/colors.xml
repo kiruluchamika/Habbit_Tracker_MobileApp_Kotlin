@@ -10,4 +10,8 @@
     <color name="dc_text_muted">#6B7280</color>
     <color name="dc_bg">#FFFFFF</color>
     <color name="dc_chip_bg">#EEF2F7</color>
+    <color name="dc_field_bg">#F3F6FB</color>
+    <color name="dc_stroke">#D8E1EF</color>
+    <color name="dc_error">#E53935</color>
+    <color name="dc_success">#2E7D32</color>
 </resources>
