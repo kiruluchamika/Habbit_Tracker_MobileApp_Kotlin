@@ -1,19 +1,44 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.coordinatorlayout.widget.CoordinatorLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/main"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    tools:context=".MainActivity">
+    android:layout_height="match_parent">
 
-    <TextView
+    <!-- Fragment host -->
+    <androidx.fragment.app.FragmentContainerView
+        android:id="@+id/navHost"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"/>
+
+    <!-- FAB -->
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/fabAdd"
         android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Hello World!"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        android:layout_height="70dp"
+        android:layout_marginBottom="40dp"
+        android:contentDescription="Add"
+        android:translationY="12dp"
+        style="@style/FabShapeStyle"
+        app:backgroundTint="@color/dc_accent"
+        app:layout_anchor="@id/bottomNav"
+        app:layout_anchorGravity="center|top"
+        app:srcCompat="@drawable/ic_add"
+        app:tint="@android:color/white"
+        app:fabCustomSize="71dp"
+        app:maxImageSize="52dp" />
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+    <!-- Bottom Navigation -->
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/bottomNav"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:background="@color/dc_chip_bg"
+        app:menu="@menu/menu_bottom"
+        app:itemIconTint="@null"
+        app:labelVisibilityMode="labeled"
+        app:itemIconSize="40dp"
+        app:itemActiveIndicatorStyle="@style/BottomNavActiveIndicator"/>
+
+</androidx.coordinatorlayout.widget.CoordinatorLayout>
