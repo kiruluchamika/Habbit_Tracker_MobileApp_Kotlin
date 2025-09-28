@@ -53,6 +53,10 @@ dependencies {
     implementation("com.google.android.material:material:1.12.0")
     implementation("androidx.recyclerview:recyclerview:1.3.2")
 
+    //for update-1.3
+    implementation ("com.google.android.material:material:1.12.0")
+    implementation ("com.google.code.gson:gson:2.10.1")
+
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)

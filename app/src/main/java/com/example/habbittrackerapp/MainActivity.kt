@@ -55,7 +55,7 @@ class MainActivity : AppCompatActivity() {
             dialog.dismiss(); (currentFragment() as? HabitsFragment)?.openAddHabitDialog()
         }
         v.findViewById<View>(R.id.actionLogMood).setOnClickListener {
-            dialog.dismiss(); (currentFragment() as? MoodFragment)?.openAddMoodDialog()
+            dialog.dismiss(); (currentFragment() as? MoodFragment)?.let { it.openPicker() }
         }
         v.findViewById<View>(R.id.actionAdd250).setOnClickListener {
             dialog.dismiss(); (currentFragment() as? HydrationFragment)?.addWater(250)
