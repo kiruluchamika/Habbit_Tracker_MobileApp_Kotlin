@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:orientation="vertical" android:padding="16dp"
+        android:layout_width="match_parent" android:layout_height="wrap_content">
+
+        <!-- Emoji grid -->
+        <TextView android:text="How do you feel?"
+            android:textStyle="bold" android:textSize="16sp"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+
+        <GridLayout
+            android:id="@+id/gridEmojis"
+            android:columnCount="5"
+            android:layout_marginTop="8dp"
+            android:layout_width="match_parent" android:layout_height="wrap_content"/>
+
+        <!-- Tags -->
+        <TextView android:text="Tags"
+            android:layout_marginTop="12dp"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+
+        <LinearLayout
+            android:id="@+id/rowTags"
+            android:orientation="horizontal"
+            android:layout_marginTop="6dp"
+            android:layout_width="match_parent" android:layout_height="wrap_content"/>
+
+        <!-- Note -->
+        <EditText
+            android:id="@+id/etNote"
+            android:hint="What happened? Sleep? Energy?"
+            android:layout_marginTop="12dp"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:maxLines="4"/>
+
+        <!-- Retro log -->
+        <LinearLayout
+            android:orientation="horizontal"
+            android:layout_marginTop="10dp"
+            android:layout_width="match_parent" android:layout_height="wrap_content">
+            <CheckBox
+                android:id="@+id/cbRetro"
+                android:text="Retro log (pick date)"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+            <Space android:layout_width="8dp" android:layout_height="1dp"/>
+            <Button
+                android:id="@+id/btnPickDate"
+                android:text="Pick date"
+                android:enabled="false"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+        </LinearLayout>
+
+        <!-- Save row -->
+        <LinearLayout
+            android:orientation="horizontal"
+            android:layout_marginTop="12dp"
+            android:layout_width="match_parent" android:layout_height="wrap_content">
+            <Button
+                android:id="@+id/btnCancel"
+                android:text="Cancel"
+                android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1"/>
+            <Space android:layout_width="8dp" android:layout_height="1dp"/>
+            <Button
+                android:id="@+id/btnSave"
+                android:text="Save"
+                android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1"/>
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>
