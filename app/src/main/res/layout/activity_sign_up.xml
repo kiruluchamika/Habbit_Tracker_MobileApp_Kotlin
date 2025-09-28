@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/dc_bg">
+
+    <LinearLayout
+        android:orientation="vertical"
+        android:padding="24dp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <ImageView
+            android:layout_width="wrap_content"
+            android:layout_height="209dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/illus_signup" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:text="Create your DigiCare account"
+            android:textColor="@color/dc_text"
+            android:textStyle="bold"
+            android:textSize="22sp"
+            android:layout_marginTop="8dp"/>
+
+        <!-- Name -->
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="Full Name" android:textColor="@color/dc_text" android:textSize="13sp"
+            android:layout_marginTop="16dp"/>
+        <EditText
+            android:id="@+id/etName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="e.g., Diyana Silva"
+            android:background="@drawable/dc_input_bg"
+            android:inputType="textPersonName"
+            android:textColor="@color/dc_text"
+            android:textColorHint="@color/dc_text_muted"
+            android:layout_marginTop="6dp"/>
+
+        <!-- Email -->
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="E-mail" android:textColor="@color/dc_text" android:textSize="13sp"
+            android:layout_marginTop="12dp"/>
+        <EditText
+            android:id="@+id/etEmail"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="name@example.com"
+            android:background="@drawable/dc_input_bg"
+            android:inputType="textEmailAddress"
+            android:textColor="@color/dc_text"
+            android:textColorHint="@color/dc_text_muted"
+            android:layout_marginTop="6dp"/>
+
+        <!-- Password -->
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="Password" android:textColor="@color/dc_text" android:textSize="13sp"
+            android:layout_marginTop="12dp"/>
+        <EditText
+            android:id="@+id/etPassword"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Minimum 6 characters"
+            android:background="@drawable/dc_input_bg"
+            android:inputType="textPassword"
+            android:textColor="@color/dc_text"
+            android:textColorHint="@color/dc_text_muted"
+            android:layout_marginTop="6dp"/>
+
+        <!-- Confirm -->
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="Confirm Password" android:textColor="@color/dc_text" android:textSize="13sp"
+            android:layout_marginTop="12dp"/>
+        <EditText
+            android:id="@+id/etConfirm"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Re-enter password"
+            android:background="@drawable/dc_input_bg"
+            android:inputType="textPassword"
+            android:textColor="@color/dc_text"
+            android:textColorHint="@color/dc_text_muted"
+            android:layout_marginTop="6dp"/>
+
+        <Button
+            android:id="@+id/btnCreate"
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:text="Create Account"
+            android:textAllCaps="false"
+            android:textColor="@android:color/white"
+            android:background="@drawable/dc_btn_primary"
+            android:layout_marginTop="18dp"/>
+
+        <Button
+            android:id="@+id/btnBackToSignIn"
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:text="Back to Sign In"
+            android:textAllCaps="false"
+            android:textColor="@color/dc_text"
+            android:background="@drawable/dc_btn_outlined"
+            android:layout_marginTop="8dp"/>
+
+        <TextView
+            android:id="@+id/tvError"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="@color/dc_error"
+            android:visibility="gone"
+            android:layout_marginTop="8dp"/>
+    </LinearLayout>
+</ScrollView>
