@@ -2,4 +2,16 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <color name="dc_primary">#0288D1</color>        <!-- blue/teal -->
+    <color name="dc_primary_light">#26C6DA</color>  <!-- cyan -->
+    <color name="dc_accent">#43A047</color>         <!-- green -->
+    <color name="dc_text">#222222</color>
+    <color name="dc_text_muted">#6B7280</color>
+    <color name="dc_bg">#FFFFFF</color>
+    <color name="dc_chip_bg">#EEF2F7</color>
+    <color name="dc_field_bg">#F3F6FB</color>
+    <color name="dc_stroke">#D8E1EF</color>
+    <color name="dc_error">#E53935</color>
+    <color name="dc_success">#2E7D32</color>
 </resources>
