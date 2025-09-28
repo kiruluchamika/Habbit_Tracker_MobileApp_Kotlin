@@ -1,34 +1,104 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:orientation="vertical" android:padding="16dp"
-    android:gravity="center_horizontal"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent">
 
-    <TextView
-        android:id="@+id/tvGoal"
-        android:text="Goal: 2000 ml"
-        android:textSize="18sp" android:textStyle="bold"
-        android:layout_width="wrap_content" android:layout_height="wrap_content"/>
-
-    <TextView
-        android:id="@+id/tvConsumed"
-        android:text="Consumed: 0 ml"
-        android:layout_marginTop="6dp"
-        android:layout_width="wrap_content" android:layout_height="wrap_content"/>
-
     <LinearLayout
-        android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:orientation="horizontal" android:gravity="center"
-        android:layout_marginTop="12dp">
+        android:orientation="vertical" android:padding="16dp"
+        android:layout_width="match_parent" android:layout_height="wrap_content">
 
+        <!-- Header -->
+        <TextView
+            android:id="@+id/tvDate"
+            android:text="Sun, Sep 28"
+            android:textSize="12sp" android:textColor="#6B7280"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+
+        <com.google.android.material.progressindicator.CircularProgressIndicator
+            android:id="@+id/ring"
+            style="@style/Widget.Material3.CircularProgressIndicator"
+            android:layout_width="160dp" android:layout_height="160dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="8dp"
+            android:indeterminate="false"
+            android:max="100" android:progress="0"/>
+
+        <TextView
+            android:id="@+id/tvTotal"
+            android:text="0 / 2000 ml"
+            android:textStyle="bold" android:textSize="20sp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="6dp"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+
+        <TextView
+            android:id="@+id/tvPace"
+            android:text="Target now: 0/2000 by 10 AM"
+            android:textColor="#6B7280"
+            android:layout_gravity="center_horizontal"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+
+        <!-- Streak chip -->
+        <TextView
+            android:id="@+id/tvStreak"
+            android:text="🔥 0 day streak"
+            android:background="@android:color/transparent"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="6dp"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+
+        <!-- Presets row -->
+        <LinearLayout
+            android:id="@+id/rowPresets"
+            android:orientation="horizontal"
+            android:gravity="center"
+            android:layout_marginTop="12dp"
+            android:layout_width="match_parent" android:layout_height="wrap_content"/>
+
+        <!-- Bottle mode -->
         <Button
-            android:id="@+id/btnAdd250"
-            android:layout_width="0dp" android:layout_height="48dp"
-            android:layout_weight="1" android:text="+250 ml"/>
-        <Space android:layout_width="12dp" android:layout_height="1dp"/>
-        <Button
-            android:id="@+id/btnAdd500"
-            android:layout_width="0dp" android:layout_height="48dp"
-            android:layout_weight="1" android:text="+500 ml"/>
+            android:id="@+id/btnBottle"
+            android:text="Bottle +600 ml"
+            android:layout_marginTop="8dp"
+            android:layout_width="match_parent" android:layout_height="48dp"/>
+
+        <!-- Reminders -->
+        <LinearLayout
+            android:orientation="horizontal"
+            android:layout_marginTop="12dp"
+            android:layout_width="match_parent" android:layout_height="wrap_content">
+
+            <CheckBox
+                android:id="@+id/cbReminders"
+                android:text="Reminders"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+
+            <Space android:layout_width="12dp" android:layout_height="1dp"/>
+            <TextView
+                android:id="@+id/tvReminderInfo"
+                android:text="Every 60 min"
+                android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="1"/>
+
+            <Button
+                android:id="@+id/btnSnooze"
+                android:text="Snooze 10"
+                android:layout_width="wrap_content" android:layout_height="40dp"/>
+        </LinearLayout>
+
+        <!-- Empty -->
+        <TextView
+            android:id="@+id/empty"
+            android:text="No water yet — tap a preset."
+            android:textColor="#6B7280"
+            android:gravity="center"
+            android:layout_marginTop="12dp"
+            android:layout_width="match_parent" android:layout_height="wrap_content"/>
+
+        <!-- Log -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvLog"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:nestedScrollingEnabled="false"
+            android:layout_marginTop="8dp"/>
     </LinearLayout>
-</LinearLayout>
+</ScrollView>

@@ -4,8 +4,8 @@ import android.os.Bundle
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
+import com.example.habbittrackerapp.hydration.HydrationFragment
 import com.example.habbittrackerapp.ui.habits.HabitsFragment
-import com.example.habbittrackerapp.ui.hydration.HydrationFragment
 import com.example.habbittrackerapp.ui.mood.MoodFragment
 import com.example.habbittrackerapp.ui.settings.SettingsFragment
 import com.google.android.material.bottomappbar.BottomAppBar
@@ -58,7 +58,7 @@ class MainActivity : AppCompatActivity() {
             dialog.dismiss(); (currentFragment() as? MoodFragment)?.let { it.openPicker() }
         }
         v.findViewById<View>(R.id.actionAdd250).setOnClickListener {
-            dialog.dismiss(); (currentFragment() as? HydrationFragment)?.addWater(250)
+            dialog.dismiss(); (currentFragment() as? HydrationFragment)?.let { /* call add via public method if you expose one */ }
         }
         dialog.setContentView(v)
         dialog.show()

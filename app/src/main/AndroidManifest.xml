@@ -33,6 +33,17 @@
             </intent-filter>
         </activity>
 
+        <!-- Hydration notification receiver -->
+        <receiver
+            android:name=".hydration.HydrationReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="hydration.ACTION_REMINDER" />
+                <action android:name="hydration.ACTION_DRANK_250" />
+                <action android:name="hydration.ACTION_SNOOZE_10" />
+            </intent-filter>
+        </receiver>
+
     </application>
 
 </manifest>
