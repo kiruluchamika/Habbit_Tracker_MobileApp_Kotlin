@@ -3,49 +3,86 @@
     android:orientation="vertical" android:padding="16dp"
     android:layout_width="match_parent" android:layout_height="match_parent">
 
-    <!-- Header -->
+    <!-- Date -->
     <TextView
         android:id="@+id/tvDate"
         android:text="Mon, Sep 30"
         android:textSize="12sp" android:textColor="#6B7280"
         android:layout_width="wrap_content" android:layout_height="wrap_content"/>
 
+    <!-- XP / Level -->
+    <TextView
+        android:id="@+id/tvLevel"
+        android:text="Level 1  (0/100 XP)"
+        android:textSize="13sp" android:textColor="#6B7280"
+        android:layout_marginTop="2dp"
+        android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+
+    <ProgressBar
+        android:id="@+id/levelBar"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent" android:layout_height="8dp"
+        android:max="100" android:progress="0"
+        android:layout_marginTop="4dp"/>
+
+    <!-- Today progress -->
     <TextView
         android:id="@+id/tvProgress"
         android:text="Today: 0% (0/0)"
         android:textSize="18sp" android:textStyle="bold"
-        android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"/>
+        android:layout_marginTop="10dp"
+        android:layout_width="wrap_content" android:layout_height="wrap_content"/>
 
     <ProgressBar
         android:id="@+id/progress"
         style="?android:attr/progressBarStyleHorizontal"
-        android:layout_width="match_parent"
-        android:layout_height="10dp"
-        android:max="100"
-        android:progress="0"
-        android:progressDrawable="@android:drawable/progress_horizontal"
-        android:layout_marginTop="8dp"/>
+        android:layout_width="match_parent" android:layout_height="10dp"
+        android:max="100" android:progress="0"
+        android:layout_marginTop="6dp"/>
 
-    <!-- Empty state -->
+    <!-- Goal achieved banner -->
+    <TextView
+        android:id="@+id/bannerCongrats"
+        android:text="🎉 100% for today! Great job!"
+        android:visibility="gone"
+        android:gravity="center"
+        android:background="#E8F5E9"
+        android:textColor="#2E7D32"
+        android:padding="10dp"
+        android:layout_marginTop="8dp"
+        android:layout_width="match_parent" android:layout_height="wrap_content"/>
+
+    <!-- Bulk actions -->
+    <LinearLayout
+        android:orientation="horizontal"
+        android:layout_marginTop="10dp"
+        android:layout_width="match_parent" android:layout_height="wrap_content">
+
+        <Button
+            android:id="@+id/btnMarkAll"
+            android:text="Mark all done"
+            android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1"/>
+        <Space android:layout_width="8dp" android:layout_height="1dp"/>
+        <Button
+            android:id="@+id/btnResetAll"
+            android:text="Reset all"
+            android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1"/>
+    </LinearLayout>
+
+    <!-- Empty -->
     <LinearLayout
         android:id="@+id/emptyState"
         android:visibility="gone"
-        android:orientation="vertical"
-        android:gravity="center"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1">
+        android:orientation="vertical" android:gravity="center"
+        android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
 
-        <TextView
-            android:text="No habits yet"
-            android:textStyle="bold" android:textSize="16sp"
+        <TextView android:text="No habits yet" android:textStyle="bold" android:textSize="16sp"
             android:layout_width="wrap_content" android:layout_height="wrap_content"/>
-        <TextView
-            android:text="Tap + to add your first habit."
-            android:textColor="#6B7280"
-            android:layout_marginTop="4dp"
+        <TextView android:text="Tap + or the inline field to add your first habit."
+            android:textColor="#6B7280" android:layout_marginTop="4dp"
             android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+
+        <!-- The button you asked for -->
         <Button
             android:id="@+id/btnAddHabit"
             android:text="Add Habit"
@@ -56,8 +93,6 @@
     <!-- List -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvHabits"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:layout_marginTop="8dp"/>
+        android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1" android:layout_marginTop="8dp"/>
 </LinearLayout>

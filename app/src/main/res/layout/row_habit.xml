@@ -1,40 +1,110 @@
 <?xml version="1.0" encoding="utf-8"?>
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent" android:layout_height="wrap_content"
-    android:minHeight="56dp" android:paddingVertical="8dp">
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:minHeight="64dp"
+    android:padding="8dp">
+
+    <ImageView
+        android:id="@+id/dragHandle"
+        android:src="@android:drawable/ic_menu_sort_by_size"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:layout_alignParentStart="true"
+        android:layout_centerVertical="true"
+        app:tint="#9AA2AF" />
 
     <CheckBox
         android:id="@+id/cbDone"
-        android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:layout_alignParentStart="true"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_toEndOf="@id/dragHandle"
+        android:layout_marginStart="8dp"
         android:layout_centerVertical="true"/>
 
-    <LinearLayout
-        android:id="@+id/texts"
-        android:orientation="vertical"
+    <TextView
+        android:id="@+id/tvTitle"
+        android:text="Drink Water"
+        android:textStyle="bold"
+        android:textSize="16sp"
         android:layout_toEndOf="@id/cbDone"
-        android:layout_alignParentStart="false"
-        android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:layout_marginStart="8dp">
+        android:layout_marginStart="8dp"
+        android:layout_toStartOf="@+id/btnMore"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:maxLines="1"
+        android:ellipsize="end"/>
+
+    <!-- mini progress + streak -->
+    <LinearLayout
+        android:id="@+id/miniRow"
+        android:orientation="horizontal"
+        android:layout_below="@id/tvTitle"
+        android:layout_toEndOf="@id/cbDone"
+        android:layout_toStartOf="@+id/stepper"
+        android:layout_marginStart="8dp"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content">
 
         <TextView
-            android:id="@+id/tvTitle"
-            android:text="Drink Water"
-            android:textSize="16sp" android:textStyle="bold"
-            android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:maxLines="1" android:ellipsize="end"/>
+            android:id="@+id/tvMini"
+            android:text="2/5 today"
+            android:textColor="#6B7280"
+            android:textSize="12sp"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"/>
 
         <TextView
-            android:id="@+id/tvSub"
-            android:text="Target: ×2/day"
-            android:textSize="12sp" android:textColor="#6B7280"
-            android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:visibility="gone"/>
+            android:id="@+id/tvStreak"
+            android:text="  🔥 0"
+            android:textColor="#FB8C00"
+            android:textSize="12sp"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"/>
+    </LinearLayout>
+
+    <!-- New STEPper: [-] 2/5 [+] -->
+    <LinearLayout
+        android:id="@+id/stepper"
+        android:layout_width="116dp"
+        android:layout_height="36dp"
+        android:layout_centerVertical="true"
+        android:layout_toStartOf="@+id/btnMore"
+        android:gravity="center"
+        android:background="@drawable/bg_stepper"
+        android:visibility="gone"
+        android:paddingHorizontal="6dp">
+
+        <ImageButton
+            android:id="@+id/btnMinus"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:background="@android:color/transparent"
+            android:contentDescription="Decrease"
+            android:src="@android:drawable/presence_busy" />
+
+        <TextView
+            android:id="@+id/tvCount"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="0/0"
+            android:textStyle="bold"
+            android:paddingHorizontal="6dp"/>
+
+        <ImageButton
+            android:id="@+id/btnPlus"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:background="@android:color/transparent"
+            android:contentDescription="Increase"
+            android:src="@android:drawable/ic_input_add" />
     </LinearLayout>
 
     <ImageButton
         android:id="@+id/btnMore"
-        android:layout_width="36dp" android:layout_height="36dp"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
         android:background="@android:color/transparent"
         android:src="@android:drawable/ic_menu_more"
         android:layout_alignParentEnd="true"
