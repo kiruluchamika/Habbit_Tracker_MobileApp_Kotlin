@@ -3,22 +3,61 @@
     android:orientation="vertical" android:padding="16dp"
     android:layout_width="match_parent" android:layout_height="match_parent">
 
+    <!-- Header -->
     <TextView
-        android:id="@+id/tvProgress"
-        android:text="Today: 0%"
-        android:textSize="18sp" android:textStyle="bold"
+        android:id="@+id/tvDate"
+        android:text="Mon, Sep 30"
+        android:textSize="12sp" android:textColor="#6B7280"
         android:layout_width="wrap_content" android:layout_height="wrap_content"/>
 
+    <TextView
+        android:id="@+id/tvProgress"
+        android:text="Today: 0% (0/0)"
+        android:textSize="18sp" android:textStyle="bold"
+        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"/>
+
+    <ProgressBar
+        android:id="@+id/progress"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="10dp"
+        android:max="100"
+        android:progress="0"
+        android:progressDrawable="@android:drawable/progress_horizontal"
+        android:layout_marginTop="8dp"/>
+
+    <!-- Empty state -->
+    <LinearLayout
+        android:id="@+id/emptyState"
+        android:visibility="gone"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <TextView
+            android:text="No habits yet"
+            android:textStyle="bold" android:textSize="16sp"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+        <TextView
+            android:text="Tap + to add your first habit."
+            android:textColor="#6B7280"
+            android:layout_marginTop="4dp"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+        <Button
+            android:id="@+id/btnAddHabit"
+            android:text="Add Habit"
+            android:layout_marginTop="12dp"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+    </LinearLayout>
+
+    <!-- List -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvHabits"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="8dp"
-        android:layout_weight="1"/>
-
-    <Button
-        android:id="@+id/btnAddHabit"
-        android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:text="Add Habit"/>
+        android:layout_weight="1"
+        android:layout_marginTop="8dp"/>
 </LinearLayout>
