@@ -7,7 +7,7 @@ import androidx.fragment.app.Fragment
 import com.example.habbittrackerapp.ui.habits.HabitsFragment
 import com.example.habbittrackerapp.ui.hydration.ModernHydrationFragment
 import com.example.habbittrackerapp.ui.mood.ModernMoodFragment
-import com.example.habbittrackerapp.ui.settings.SettingsFragment
+import com.example.habbittrackerapp.ui.settings.ModernSettingsFragment
 import com.google.android.material.bottomappbar.BottomAppBar
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.bottomsheet.BottomSheetDialog
@@ -33,7 +33,7 @@ class MainActivity : AppCompatActivity() {
                 R.id.nav_habits    -> load(HabitsFragment())
                 R.id.nav_mood      -> load(ModernMoodFragment())
                 R.id.nav_hydration -> load(ModernHydrationFragment())
-                R.id.nav_settings  -> load(SettingsFragment())
+                R.id.nav_settings  -> load(ModernSettingsFragment())
             }
             true
         }
