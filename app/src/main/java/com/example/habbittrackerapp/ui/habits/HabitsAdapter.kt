@@ -132,9 +132,11 @@ class HabitsAdapter(
         val habitName: TextView = v.findViewById(R.id.tvHabitName)
         val habitStreak: TextView = v.findViewById(R.id.tvHabitStreak)
         val habitTime: TextView = v.findViewById(R.id.tvHabitTime)
-        val completionButton: androidx.cardview.widget.CardView = v.findViewById(R.id.cardCompletionButton)
+        val completionButton: FrameLayout = v.findViewById(R.id.cardCompletionButton)
         val completionCheck: ImageView = v.findViewById(R.id.ivCompletionCheck)
-        val completionCircle: TextView = v.findViewById(R.id.tvCompletionCircle)
+        val progressCompletion: ProgressBar = v.findViewById(R.id.progressCompletion)
+        val plusIcon: ImageView = v.findViewById(R.id.ivPlusIcon)
+        val targetCounter: TextView = v.findViewById(R.id.tvTargetCounter)
         
         // For backward compatibility with existing logic
         val drag: ImageView? = null // Not used in modern layout
@@ -177,41 +179,100 @@ class HabitsAdapter(
     }
 
     private fun updateCompletionState(holder: ItemVH, item: Habit) {
-        if (item.doneToday) {
-            holder.completionButton.setCardBackgroundColor(
-                ContextCompat.getColor(holder.itemView.context, R.color.modern_success)
-            )
-            holder.completionCheck.visibility = View.VISIBLE
+        // Reset all visual states
+        holder.completionCheck.visibility = View.GONE
+        holder.progressCompletion.visibility = View.GONE
+        holder.plusIcon.visibility = View.GONE
+        holder.targetCounter.visibility = View.GONE
+
+        if (item.target != null && item.target!! > 0) {
+            // Target-based habit
+            val progress = ((item.countToday.toFloat() / item.target!!.toFloat()) * 100).toInt()
+            
+            if (item.doneToday) {
+                // Completed target
+                stopPulse(holder.completionButton)
+                holder.completionButton.setBackgroundResource(R.drawable.bg_completion_completed)
+                holder.completionCheck.visibility = View.VISIBLE
+                animateCheckAppearance(holder.completionCheck)
+            } else {
+                // In progress
+                holder.completionButton.setBackgroundResource(R.drawable.bg_completion_pending)
+                holder.progressCompletion.visibility = View.VISIBLE
+                holder.progressCompletion.progress = progress
+                
+                if (item.countToday > 0) {
+                    holder.targetCounter.visibility = View.VISIBLE
+                    holder.targetCounter.text = "${item.countToday}/${item.target}"
+                } else {
+                    holder.plusIcon.visibility = View.VISIBLE
+                    addSubtlePulse(holder.completionButton)
+                }
+            }
         } else {
-            holder.completionButton.setCardBackgroundColor(
-                ContextCompat.getColor(holder.itemView.context, android.R.color.transparent)
-            )
-            holder.completionCheck.visibility = View.GONE
+            // Simple yes/no habit
+            if (item.doneToday) {
+                stopPulse(holder.completionButton)
+                holder.completionButton.setBackgroundResource(R.drawable.bg_completion_completed)
+                holder.completionCheck.visibility = View.VISIBLE
+                animateCheckAppearance(holder.completionCheck)
+            } else {
+                holder.completionButton.setBackgroundResource(R.drawable.bg_completion_pending)
+                holder.plusIcon.visibility = View.VISIBLE
+                addSubtlePulse(holder.completionButton)
+            }
         }
     }
 
+    private fun animateCheckAppearance(checkIcon: ImageView) {
+        checkIcon.scaleX = 0f
+        checkIcon.scaleY = 0f
+        checkIcon.animate()
+            .scaleX(1f)
+            .scaleY(1f)
+            .setDuration(200)
+            .setInterpolator(android.view.animation.OvershootInterpolator())
+            .start()
+    }
+
     private fun animateCompletionToggle(holder: ItemVH, isCompleted: Boolean) {
-        // Scale animation for completion feedback
-        val scaleX = ObjectAnimator.ofFloat(holder.completionButton, "scaleX", 1f, 1.2f, 1f)
-        val scaleY = ObjectAnimator.ofFloat(holder.completionButton, "scaleY", 1f, 1.2f, 1f)
+        // Bouncy scale animation for completion feedback
+        val scaleX = ObjectAnimator.ofFloat(holder.completionButton, "scaleX", 1f, 1.3f, 1f)
+        val scaleY = ObjectAnimator.ofFloat(holder.completionButton, "scaleY", 1f, 1.3f, 1f)
         
         val animatorSet = AnimatorSet()
         animatorSet.playTogether(scaleX, scaleY)
-        animatorSet.duration = 200
+        animatorSet.duration = 300
+        animatorSet.interpolator = android.view.animation.OvershootInterpolator()
         animatorSet.start()
 
-        // Update visual state
-        if (isCompleted) {
-            holder.completionButton.setCardBackgroundColor(
-                ContextCompat.getColor(holder.itemView.context, R.color.modern_success)
-            )
-            holder.completionCheck.visibility = View.VISIBLE
-        } else {
-            holder.completionButton.setCardBackgroundColor(
-                ContextCompat.getColor(holder.itemView.context, android.R.color.transparent)
-            )
-            holder.completionCheck.visibility = View.GONE
-        }
+        // Delayed update to show the bounce effect first
+        animatorSet.addListener(object : android.animation.Animator.AnimatorListener {
+            override fun onAnimationStart(animation: android.animation.Animator) {}
+            override fun onAnimationEnd(animation: android.animation.Animator) {
+                updateCompletionState(holder, getCurrentHabit(holder))
+            }
+            override fun onAnimationCancel(animation: android.animation.Animator) {}
+            override fun onAnimationRepeat(animation: android.animation.Animator) {}
+        })
+    }
+
+    private fun getCurrentHabit(holder: ItemVH): Habit {
+        val position = holder.adapterPosition
+        return items[position - 1] // Account for header
+    }
+
+    private fun addSubtlePulse(view: View) {
+        // Clear any existing animations
+        view.clearAnimation()
+        
+        // Add subtle pulse effect to draw attention
+        val animation = android.view.animation.AnimationUtils.loadAnimation(view.context, R.anim.pulse_animation)
+        view.startAnimation(animation)
+    }
+
+    private fun stopPulse(view: View) {
+        view.clearAnimation()
     }
 
     private fun animateItemEntrance(holder: ItemVH, position: Int) {

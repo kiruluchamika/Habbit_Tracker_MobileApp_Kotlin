@@ -91,34 +91,62 @@
         </LinearLayout>
 
         <!-- Completion Button -->
-        <androidx.cardview.widget.CardView
+        <FrameLayout
             android:id="@+id/cardCompletionButton"
-            android:layout_width="56dp"
-            android:layout_height="56dp"
-            app:cardCornerRadius="28dp"
-            app:cardElevation="4dp"
-            app:cardBackgroundColor="@color/modern_bg_secondary"
-            android:foreground="?attr/selectableItemBackgroundBorderless">
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:background="@drawable/bg_completion_pending"
+            android:foreground="@drawable/bg_completion_ripple"
+            android:elevation="6dp"
+            android:clickable="true"
+            android:focusable="true">
 
+            <!-- Completion Check Icon -->
             <ImageView
                 android:id="@+id/ivCompletionCheck"
-                android:layout_width="24dp"
-                android:layout_height="24dp"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
                 android:layout_gravity="center"
-                android:src="@drawable/ic_check"
+                android:src="@drawable/ic_check_bold"
                 android:visibility="gone"
+                android:scaleType="centerInside"
                 app:tint="@color/white"/>
 
-            <TextView
-                android:id="@+id/tvCompletionCircle"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:gravity="center"
-                android:text="○"
-                android:textSize="24sp"
-                android:textColor="@color/modern_text_muted"/>
+            <!-- Progress Ring for Target-based Habits -->
+            <ProgressBar
+                android:id="@+id/progressCompletion"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:layout_gravity="center"
+                android:indeterminate="false"
+                android:max="100"
+                android:progress="0"
+                android:progressDrawable="@drawable/circular_progress_completion"
+                android:visibility="gone"/>
 
-        </androidx.cardview.widget.CardView>
+            <!-- Plus Icon for Target-based Habits -->
+            <ImageView
+                android:id="@+id/ivPlusIcon"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_gravity="center"
+                android:src="@drawable/ic_add"
+                android:visibility="gone"
+                app:tint="@color/modern_primary"/>
+
+            <!-- Target Counter Text -->
+            <TextView
+                android:id="@+id/tvTargetCounter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:text="0/8"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                android:textColor="@color/modern_primary"
+                android:visibility="gone"/>
+
+        </FrameLayout>
 
     </LinearLayout>
 
