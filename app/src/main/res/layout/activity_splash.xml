@@ -10,4 +10,16 @@
         android:layout_height="477dp"
         android:layout_centerInParent="true"
         android:src="@drawable/digicare_logo1" />
+
+    <!-- Added TextView at bottom -->
+    <TextView
+        android:id="@+id/developedBy"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Developed By Ck"
+        android:textColor="@android:color/black"
+        android:textSize="14sp"
+        android:layout_alignParentBottom="true"
+        android:layout_centerHorizontal="true"
+        android:layout_marginBottom="16dp"/>
 </RelativeLayout>
