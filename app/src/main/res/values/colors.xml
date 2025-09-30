@@ -16,6 +16,7 @@
     <color name="dc_success">#2E7D32</color>
     
     <!-- Modern UI Colors -->
+    <color name="colorPrimary">#4A90E2</color>
     <color name="modern_primary">#4C6EF5</color>
     <color name="modern_primary_light">#748FFC</color>
     <color name="modern_accent">#51CF66</color>
