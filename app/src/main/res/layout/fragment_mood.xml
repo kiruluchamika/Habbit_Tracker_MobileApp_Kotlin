@@ -24,11 +24,19 @@
             android:layout_marginTop="2dp"
             android:layout_width="wrap_content" android:layout_height="wrap_content"/>
 
-        <!-- 7-day strip (tiny) -->
+        <!-- 7-day chart -->
+        <com.example.habbittrackerapp.ui.mood.MoodWeekChart
+            android:id="@+id/weekChart"
+            android:layout_width="match_parent"
+            android:layout_height="120dp"
+            android:layout_marginTop="8dp" />
+            
+        <!-- Fallback 7-day strip (for compatibility) -->
         <LinearLayout
             android:id="@+id/stripWeek"
             android:orientation="horizontal"
             android:layout_marginTop="6dp"
+            android:visibility="gone"
             android:layout_width="wrap_content" android:layout_height="wrap_content"/>
 
         <Button
