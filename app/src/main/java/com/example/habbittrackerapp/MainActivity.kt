@@ -5,7 +5,7 @@ import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import com.example.habbittrackerapp.ui.habits.HabitsFragment
-import com.example.habbittrackerapp.ui.hydration.HydrationFragment
+import com.example.habbittrackerapp.ui.hydration.ModernHydrationFragment
 import com.example.habbittrackerapp.ui.mood.ModernMoodFragment
 import com.example.habbittrackerapp.ui.settings.SettingsFragment
 import com.google.android.material.bottomappbar.BottomAppBar
@@ -32,7 +32,7 @@ class MainActivity : AppCompatActivity() {
             when (item.itemId) {
                 R.id.nav_habits    -> load(HabitsFragment())
                 R.id.nav_mood      -> load(ModernMoodFragment())
-                R.id.nav_hydration -> load(HydrationFragment())
+                R.id.nav_hydration -> load(ModernHydrationFragment())
                 R.id.nav_settings  -> load(SettingsFragment())
             }
             true
@@ -59,7 +59,7 @@ class MainActivity : AppCompatActivity() {
             // Modern mood fragment handles mood selection differently
         }
         v.findViewById<View>(R.id.actionAdd250).setOnClickListener {
-            dialog.dismiss(); (currentFragment() as? HydrationFragment)?.addWater(250)
+            dialog.dismiss(); (currentFragment() as? ModernHydrationFragment)?.addWater(250)
         }
         dialog.setContentView(v)
         dialog.show()
