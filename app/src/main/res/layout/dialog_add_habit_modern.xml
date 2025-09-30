@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:maxHeight="600dp"
+    android:fillViewport="true">
+
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="24dp">
+
+    <!-- Title -->
+    <TextView
+        android:id="@+id/tvDialogTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Add New Habit"
+        android:textSize="24sp"
+        android:textStyle="bold"
+        android:textColor="@color/modern_text_primary"
+        android:fontFamily="sans-serif-medium"
+        android:layout_marginBottom="24dp"/>
+
+    <!-- Popular Habits Section -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Popular Habits"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        android:textColor="@color/modern_text_primary"
+        android:layout_marginBottom="12dp"/>
+
+    <!-- Habit Suggestions Chips -->
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/chipGroupHabits"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="24dp"
+        app:chipSpacingHorizontal="8dp"
+        app:chipSpacingVertical="4dp"
+        app:singleSelection="false"/>
+
+    <!-- Custom Habit Input -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Or Create Custom Habit"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        android:textColor="@color/modern_text_primary"
+        android:layout_marginBottom="12dp"/>
+
+    <!-- Habit Title Input -->
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/tilTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="16dp"
+        app:boxStrokeColor="@color/modern_primary"
+        app:hintTextColor="@color/modern_primary"
+        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/etTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Habit title (e.g., Drink water)"
+            android:inputType="textCapSentences"
+            android:maxLines="1"/>
+
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <!-- Target Section -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Daily Target (Optional)"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        android:textColor="@color/modern_text_primary"
+        android:layout_marginBottom="12dp"/>
+
+    <!-- Target Quick Suggestions -->
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/chipGroupTargets"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="16dp"
+        app:chipSpacingHorizontal="8dp"
+        app:singleSelection="true"/>
+
+    <!-- Custom Target Input -->
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/tilTarget"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="24dp"
+        app:boxStrokeColor="@color/modern_primary"
+        app:hintTextColor="@color/modern_primary"
+        app:helperText="Leave empty for simple yes/no habits"
+        app:helperTextTextColor="@color/modern_text_muted"
+        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/etTarget"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Custom target (e.g., 8 glasses)"
+            android:inputType="number"
+            android:maxLines="1"/>
+
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <!-- Action Buttons -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:layout_marginTop="16dp">
+
+        <!-- Primary Actions Row -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="end">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnCancel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Cancel"
+                android:textColor="@color/modern_text_secondary"
+                android:layout_marginEnd="8dp"
+                style="@style/Widget.MaterialComponents.Button.TextButton"/>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSave"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Save Habit"
+                android:textColor="@color/white"
+                app:backgroundTint="@color/modern_primary"/>
+
+        </LinearLayout>
+
+        <!-- Secondary Action -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSaveAnother"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Save &amp; Add Another"
+            android:textColor="@color/modern_primary"
+            android:layout_marginTop="8dp"
+            app:strokeColor="@color/modern_primary"
+            app:strokeWidth="1dp"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"/>
+
+    </LinearLayout>
+
+</LinearLayout>
+
+</ScrollView>

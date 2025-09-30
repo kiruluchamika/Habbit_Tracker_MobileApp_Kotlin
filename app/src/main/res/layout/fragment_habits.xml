@@ -1,98 +1,360 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:orientation="vertical" android:padding="16dp"
-    android:layout_width="match_parent" android:layout_height="match_parent">
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/modern_bg">
 
-    <!-- Date -->
-    <TextView
-        android:id="@+id/tvDate"
-        android:text="Mon, Sep 30"
-        android:textSize="12sp" android:textColor="#6B7280"
-        android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true"
+        android:paddingBottom="120dp"
+        android:clipToPadding="false">
 
-    <!-- XP / Level -->
-    <TextView
-        android:id="@+id/tvLevel"
-        android:text="Level 1  (0/100 XP)"
-        android:textSize="13sp" android:textColor="#6B7280"
-        android:layout_marginTop="2dp"
-        android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="20dp">
 
-    <ProgressBar
-        android:id="@+id/levelBar"
-        style="?android:attr/progressBarStyleHorizontal"
-        android:layout_width="match_parent" android:layout_height="8dp"
-        android:max="100" android:progress="0"
-        android:layout_marginTop="4dp"/>
+            <!-- Header Section -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginBottom="24dp">
 
-    <!-- Today progress -->
-    <TextView
-        android:id="@+id/tvProgress"
-        android:text="Today: 0% (0/0)"
-        android:textSize="18sp" android:textStyle="bold"
-        android:layout_marginTop="10dp"
-        android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
 
-    <ProgressBar
-        android:id="@+id/progress"
-        style="?android:attr/progressBarStyleHorizontal"
-        android:layout_width="match_parent" android:layout_height="10dp"
-        android:max="100" android:progress="0"
-        android:layout_marginTop="6dp"/>
+                    <TextView
+                        android:id="@+id/tvDate"
+                        android:text="Your habits"
+                        android:textSize="28sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/modern_text_primary"
+                        android:fontFamily="sans-serif-medium"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"/>
 
-    <!-- Goal achieved banner -->
-    <TextView
-        android:id="@+id/bannerCongrats"
-        android:text="🎉 100% for today! Great job!"
-        android:visibility="gone"
-        android:gravity="center"
-        android:background="#E8F5E9"
-        android:textColor="#2E7D32"
-        android:padding="10dp"
-        android:layout_marginTop="8dp"
-        android:layout_width="match_parent" android:layout_height="wrap_content"/>
+                    <TextView
+                        android:id="@+id/tvDateSubtitle"
+                        android:text="for today"
+                        android:textSize="16sp"
+                        android:textColor="@color/modern_text_secondary"
+                        android:layout_marginTop="2dp"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"/>
 
-    <!-- Bulk actions -->
-    <LinearLayout
-        android:orientation="horizontal"
-        android:layout_marginTop="10dp"
-        android:layout_width="match_parent" android:layout_height="wrap_content">
+                </LinearLayout>
 
-        <Button
-            android:id="@+id/btnMarkAll"
-            android:text="Mark all done"
-            android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1"/>
-        <Space android:layout_width="8dp" android:layout_height="1dp"/>
-        <Button
-            android:id="@+id/btnResetAll"
-            android:text="Reset all"
-            android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1"/>
-    </LinearLayout>
+                <ImageView
+                    android:id="@+id/ivSettings"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:src="@drawable/ic_settings"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:padding="4dp"
+                    app:tint="@color/modern_text_secondary"/>
 
-    <!-- Empty -->
-    <LinearLayout
-        android:id="@+id/emptyState"
-        android:visibility="gone"
-        android:orientation="vertical" android:gravity="center"
-        android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+            </LinearLayout>
 
-        <TextView android:text="No habits yet" android:textStyle="bold" android:textSize="16sp"
-            android:layout_width="wrap_content" android:layout_height="wrap_content"/>
-        <TextView android:text="Tap + or the inline field to add your first habit."
-            android:textColor="#6B7280" android:layout_marginTop="4dp"
-            android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+            <!-- Progress Overview Card -->
+            <androidx.cardview.widget.CardView
+                android:id="@+id/cardProgress"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="24dp"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="8dp"
+                app:cardBackgroundColor="@color/modern_card_bg">
 
-        <!-- The button you asked for -->
-        <Button
-            android:id="@+id/btnAddHabit"
-            android:text="Add Habit"
-            android:layout_marginTop="12dp"
-            android:layout_width="wrap_content" android:layout_height="wrap_content"/>
-    </LinearLayout>
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="24dp">
 
-    <!-- List -->
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rvHabits"
-        android:layout_width="match_parent" android:layout_height="0dp"
-        android:layout_weight="1" android:layout_marginTop="8dp"/>
-</LinearLayout>
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/tvProgress"
+                                android:text="50%"
+                                android:textSize="36sp"
+                                android:textStyle="bold"
+                                android:textColor="@color/modern_primary"
+                                android:fontFamily="sans-serif-light"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"/>
+
+                            <TextView
+                                android:text="completed today"
+                                android:textSize="14sp"
+                                android:textColor="@color/modern_text_secondary"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"/>
+
+                            <TextView
+                                android:id="@+id/tvLevel"
+                                android:text="Level 1 (0/100 XP)"
+                                android:textSize="12sp"
+                                android:textColor="@color/modern_text_muted"
+                                android:layout_marginTop="4dp"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"/>
+
+                        </LinearLayout>
+
+                        <!-- Circular Progress -->
+                        <com.example.habbittrackerapp.ui.habits.CircularProgressView
+                            android:id="@+id/circularProgress"
+                            android:layout_width="80dp"
+                            android:layout_height="80dp"
+                            android:layout_marginStart="16dp"/>
+
+                    </LinearLayout>
+
+                    <!-- XP Progress Bar -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:orientation="vertical">
+
+                        <ProgressBar
+                            android:id="@+id/levelBar"
+                            style="?android:attr/progressBarStyleHorizontal"
+                            android:layout_width="match_parent"
+                            android:layout_height="6dp"
+                            android:max="100"
+                            android:progress="25"
+                            android:progressTint="@color/modern_accent"
+                            android:progressBackgroundTint="@color/modern_bg_secondary"/>
+
+                    </LinearLayout>
+
+                </LinearLayout>
+
+            </androidx.cardview.widget.CardView>
+
+            <!-- Action Buttons -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginBottom="24dp">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnMarkAll"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="8dp"
+                    android:text="Complete All"
+                    android:textSize="14sp"
+                    app:cornerRadius="12dp"
+                    app:backgroundTint="@color/modern_accent"
+                    app:icon="@drawable/ic_check_all"
+                    app:iconSize="18dp"
+                    app:iconGravity="textStart"
+                    android:textColor="@color/white"/>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnResetAll"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_weight="1"
+                    android:layout_marginStart="8dp"
+                    android:text="Reset All"
+                    android:textSize="14sp"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    app:cornerRadius="12dp"
+                    app:strokeColor="@color/modern_border"
+                    app:icon="@drawable/ic_refresh"
+                    app:iconSize="18dp"
+                    app:iconGravity="textStart"
+                    app:iconTint="@color/modern_text_secondary"
+                    android:textColor="@color/modern_text_secondary"/>
+
+            </LinearLayout>
+
+            <!-- Achievement Banner -->
+            <androidx.cardview.widget.CardView
+                android:id="@+id/bannerCongrats"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                android:visibility="gone"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="4dp"
+                app:cardBackgroundColor="@color/modern_success_bg">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:padding="16dp"
+                    android:gravity="center_vertical">
+
+                    <TextView
+                        android:text="🎉"
+                        android:textSize="24sp"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"/>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginStart="12dp"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:text="Amazing work!"
+                            android:textSize="16sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/modern_success"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"/>
+
+                        <TextView
+                            android:text="You've completed all your habits for today!"
+                            android:textSize="14sp"
+                            android:textColor="@color/modern_success"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"/>
+
+                    </LinearLayout>
+
+                </LinearLayout>
+
+            </androidx.cardview.widget.CardView>
+
+            <!-- Section Header -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginBottom="16dp">
+
+                <TextView
+                    android:text="My Habits"
+                    android:textSize="20sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/modern_text_primary"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="wrap_content"/>
+
+                <TextView
+                    android:id="@+id/tvHabitCount"
+                    android:text="5 of 7"
+                    android:textSize="14sp"
+                    android:textColor="@color/modern_text_secondary"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"/>
+
+            </LinearLayout>
+
+            <!-- Empty State -->
+            <androidx.cardview.widget.CardView
+                android:id="@+id/emptyState"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:visibility="gone"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="4dp"
+                app:cardBackgroundColor="@color/modern_card_bg">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="32dp"
+                    android:gravity="center">
+
+                    <ImageView
+                        android:layout_width="64dp"
+                        android:layout_height="64dp"
+                        android:src="@drawable/ic_empty_habits"
+                        android:layout_marginBottom="16dp"
+                        app:tint="@color/modern_text_muted"/>
+
+                    <TextView
+                        android:text="No habits yet"
+                        android:textSize="18sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/modern_text_primary"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"/>
+
+                    <TextView
+                        android:text="Start building better habits today.\nYour future self will thank you!"
+                        android:textSize="14sp"
+                        android:textColor="@color/modern_text_secondary"
+                        android:gravity="center"
+                        android:layout_marginTop="8dp"
+                        android:layout_marginBottom="20dp"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"/>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnAddHabit"
+                        android:layout_width="wrap_content"
+                        android:layout_height="48dp"
+                        android:text="Create Your First Habit"
+                        android:textSize="14sp"
+                        app:cornerRadius="24dp"
+                        app:backgroundTint="@color/modern_primary"
+                        app:icon="@drawable/ic_add"
+                        app:iconSize="18dp"
+                        android:textColor="@color/white"/>
+
+                </LinearLayout>
+
+            </androidx.cardview.widget.CardView>
+
+            <!-- Habits List -->
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvHabits"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:nestedScrollingEnabled="false"
+                android:overScrollMode="never"
+                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"/>
+
+        </LinearLayout>
+
+    </androidx.core.widget.NestedScrollView>
+
+    <!-- Floating Action Button -->
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/fabAddHabit"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_margin="24dp"
+        android:layout_marginBottom="80dp"
+        android:src="@drawable/ic_add"
+        app:backgroundTint="@color/modern_primary"
+        app:tint="@color/white"
+        app:fabSize="normal"
+        app:elevation="8dp"/>
+
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

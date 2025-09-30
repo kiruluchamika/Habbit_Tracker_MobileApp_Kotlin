@@ -14,6 +14,7 @@ import com.example.habbittrackerapp.data.MoodEntry
 import com.example.habbittrackerapp.data.MoodStore
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.snackbar.Snackbar
+import androidx.core.content.ContextCompat
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -26,6 +27,7 @@ class MoodFragment : Fragment(R.layout.fragment_mood) {
     private lateinit var tvDate: TextView
     private lateinit var tvWeeklyAvg: TextView
     private lateinit var stripWeek: LinearLayout
+    private lateinit var weekChart: MoodWeekChart
     private lateinit var btnShare: Button
     private lateinit var btnLog: Button
     private lateinit var btnFilter: Button
@@ -47,6 +49,7 @@ class MoodFragment : Fragment(R.layout.fragment_mood) {
         tvDate = view.findViewById(R.id.tvDate)
         tvWeeklyAvg = view.findViewById(R.id.tvWeeklyAvg)
         stripWeek = view.findViewById(R.id.stripWeek)
+        weekChart = view.findViewById(R.id.weekChart)
         btnShare = view.findViewById(R.id.btnShare)
         btnLog = view.findViewById(R.id.btnLogMood)
         btnFilter = view.findViewById(R.id.btnFilter)
@@ -73,6 +76,7 @@ class MoodFragment : Fragment(R.layout.fragment_mood) {
         btnShare.setOnClickListener { shareWeek() }
 
         buildPresetChips()
+        setupWeekChart()
 
         attachSwipeToDelete()
         refreshUI()
@@ -101,6 +105,10 @@ class MoodFragment : Fragment(R.layout.fragment_mood) {
 
         header.setBackgroundColor(colorForAverage(avg))
 
+        // Update the chart with mood data for the week
+        updateWeekChart()
+        
+        // Keep the old strip for fallback (hidden by default)
         stripWeek.removeAllViews()
         val dayCal = Calendar.getInstance().apply { firstDayOfWeek = Calendar.MONDAY }
         dayCal.set(Calendar.DAY_OF_WEEK, Calendar.MONDAY)
@@ -126,6 +134,42 @@ class MoodFragment : Fragment(R.layout.fragment_mood) {
         val g = (200 * t).toInt() + 55
         val b = 200
         return android.graphics.Color.rgb(r, g, b)
+    }
+
+    private fun setupWeekChart() {
+        // Custom chart doesn't need setup - it's handled in the view itself
+        // The chart will be configured when data is set
+    }
+
+    private fun updateWeekChart() {
+        val (start, end) = store.weekRange()
+        val weekList = store.entriesForWeek(entries, start, end)
+        
+        val moodScores = mutableListOf<Float>()
+        val dayLabels = mutableListOf<String>()
+        
+        val calendar = Calendar.getInstance().apply { 
+            firstDayOfWeek = Calendar.MONDAY 
+        }
+        calendar.set(Calendar.DAY_OF_WEEK, Calendar.MONDAY)
+        
+        for (i in 0..6) {
+            val dayKey = store.dayKey(calendar.timeInMillis)
+            val moodEntry = weekList.firstOrNull { it.date == dayKey }
+            
+            // Add score to chart (use 0 if no mood logged for that day)
+            val score = moodEntry?.score?.toFloat() ?: 0f
+            moodScores.add(score)
+            
+            // Add day label (short form)
+            val dayName = SimpleDateFormat("EEE", Locale.getDefault()).format(calendar.time)
+            dayLabels.add(dayName)
+            
+            calendar.add(Calendar.DAY_OF_YEAR, 1)
+        }
+        
+        // Update custom chart with data
+        weekChart.setMoodScores(moodScores, dayLabels)
     }
 
     private fun buildPresetChips() {
@@ -229,7 +273,7 @@ class MoodFragment : Fragment(R.layout.fragment_mood) {
                 settings = store.loadSettings()
                 settings.last3Emojis.remove(selectedEmoji)
                 settings.last3Emojis.add(0, selectedEmoji)
-                while (settings.last3Emojis.size > 3) settings.last3Emojis.removeLast()
+                while (settings.last3Emojis.size > 3) settings.last3Emojis.removeAt(settings.last3Emojis.lastIndex)
                 store.saveSettings(settings)
                 buildPresetChips()
 

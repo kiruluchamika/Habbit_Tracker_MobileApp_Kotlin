@@ -3,6 +3,7 @@ package com.example.habbittrackerapp.ui.habits
 import android.app.AlertDialog
 import android.graphics.Canvas
 import android.os.Bundle
+import android.text.TextWatcher
 import android.view.View
 import android.widget.*
 import androidx.core.content.ContextCompat
@@ -23,17 +24,20 @@ class HabitsFragment : Fragment(R.layout.fragment_habits) {
     private lateinit var adapter: HabitsAdapter
 
     private lateinit var tvDate: TextView
+    private lateinit var tvDateSubtitle: TextView
     private lateinit var tvLevel: TextView
     private lateinit var levelBar: ProgressBar
     private lateinit var tvProgress: TextView
-    private lateinit var progress: ProgressBar
-    private lateinit var banner: TextView
+    private lateinit var circularProgress: CircularProgressView
+    private lateinit var banner: View
+    private lateinit var tvHabitCount: TextView
 
     private lateinit var rv: RecyclerView
     private lateinit var empty: View
     private lateinit var btnAddEmpty: Button
     private lateinit var btnMarkAll: Button
     private lateinit var btnResetAll: Button
+    private lateinit var fabAddHabit: View
 
     private val items = mutableListOf<Habit>()
     private lateinit var touchHelper: ItemTouchHelper
@@ -44,16 +48,19 @@ class HabitsFragment : Fragment(R.layout.fragment_habits) {
 
         // find views
         tvDate = view.findViewById(R.id.tvDate)
+        tvDateSubtitle = view.findViewById(R.id.tvDateSubtitle)
         tvLevel = view.findViewById(R.id.tvLevel)
         levelBar = view.findViewById(R.id.levelBar)
         tvProgress = view.findViewById(R.id.tvProgress)
-        progress = view.findViewById(R.id.progress)
+        circularProgress = view.findViewById(R.id.circularProgress)
+        tvHabitCount = view.findViewById(R.id.tvHabitCount)
         banner = view.findViewById(R.id.bannerCongrats)
         rv = view.findViewById(R.id.rvHabits)
         empty = view.findViewById(R.id.emptyState)
         btnAddEmpty = view.findViewById(R.id.btnAddHabit)
         btnMarkAll = view.findViewById(R.id.btnMarkAll)
         btnResetAll = view.findViewById(R.id.btnResetAll)
+        fabAddHabit = view.findViewById(R.id.fabAddHabit)
 
         rv.layoutManager = LinearLayoutManager(requireContext())
         adapter = HabitsAdapter(
@@ -67,7 +74,8 @@ class HabitsFragment : Fragment(R.layout.fragment_habits) {
         )
         rv.adapter = adapter
 
-        btnAddEmpty.setOnClickListener { openAddHabitDialog() }   // <-- wire the button
+        btnAddEmpty.setOnClickListener { openAddHabitDialog() }
+        fabAddHabit.setOnClickListener { openAddHabitDialog() }
 
         setTodayLabel()
         loadAndRollOverIfNeeded()
@@ -85,8 +93,9 @@ class HabitsFragment : Fragment(R.layout.fragment_habits) {
 
     // -------- Dates & daily rollover --------
     private fun setTodayLabel() {
-        val sdf = SimpleDateFormat("EEE, MMM d", Locale.getDefault())
-        tvDate.text = sdf.format(Date())
+        tvDate.text = "Your habits"
+        val sdf = SimpleDateFormat("EEEE, MMMM d", Locale.getDefault())
+        tvDateSubtitle.text = "for ${sdf.format(Date()).lowercase()}"
     }
 
     private fun loadAndRollOverIfNeeded() {
@@ -131,16 +140,38 @@ class HabitsFragment : Fragment(R.layout.fragment_habits) {
         val total = items.size
         val done = items.count { it.doneToday }
         val pct = if (total == 0) 0 else (done * 100 / total)
-        progress.progress = pct
-        tvProgress.text = "Today: $pct% ($done/$total)"
+        
+        // Update circular progress with animation
+        circularProgress.setProgress(pct.toFloat(), animate = true)
+        tvProgress.text = "$pct%"
+        
+        // Update habit count
+        tvHabitCount.text = "$done of $total"
 
+        // Achievement banner with enhanced animation
         if (total > 0 && done == total) {
             if (banner.visibility != View.VISIBLE) {
                 banner.scaleX = 0.8f; banner.scaleY = 0.8f; banner.alpha = 0f
                 banner.visibility = View.VISIBLE
-                banner.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(250).start()
+                banner.animate()
+                    .alpha(1f)
+                    .scaleX(1f)
+                    .scaleY(1f)
+                    .setDuration(400)
+                    .setInterpolator(android.view.animation.OvershootInterpolator())
+                    .start()
             }
-        } else banner.visibility = View.GONE
+        } else {
+            if (banner.visibility == View.VISIBLE) {
+                banner.animate()
+                    .alpha(0f)
+                    .scaleX(0.8f)
+                    .scaleY(0.8f)
+                    .setDuration(200)
+                    .withEndAction { banner.visibility = View.GONE }
+                    .start()
+            }
+        }
 
         bindLevel()
     }
@@ -267,43 +298,172 @@ class HabitsFragment : Fragment(R.layout.fragment_habits) {
 
     // -------- Dialog (Add/Edit) --------
     fun openAddHabitDialog(toEdit: Habit? = null) {
-        val v = layoutInflater.inflate(R.layout.dialog_habit, null)
-        val etTitle = v.findViewById<EditText>(R.id.etTitle)
-        val etTarget = v.findViewById<EditText>(R.id.etTarget)
+        showModernAddHabitDialog(toEdit)
+    }
 
+    private fun showModernAddHabitDialog(toEdit: Habit? = null) {
+        val dialogView = layoutInflater.inflate(R.layout.dialog_add_habit_modern, null)
+        val dialog = AlertDialog.Builder(requireContext())
+            .setView(dialogView)
+            .create()
+
+        // Initialize views
+        val tvDialogTitle = dialogView.findViewById<TextView>(R.id.tvDialogTitle)
+        val chipGroupHabits = dialogView.findViewById<com.google.android.material.chip.ChipGroup>(R.id.chipGroupHabits)
+        val chipGroupTargets = dialogView.findViewById<com.google.android.material.chip.ChipGroup>(R.id.chipGroupTargets)
+        val tilTitle = dialogView.findViewById<com.google.android.material.textfield.TextInputLayout>(R.id.tilTitle)
+        val etTitle = dialogView.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.etTitle)
+        val tilTarget = dialogView.findViewById<com.google.android.material.textfield.TextInputLayout>(R.id.tilTarget)
+        val etTarget = dialogView.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.etTarget)
+        val btnCancel = dialogView.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnCancel)
+        val btnSave = dialogView.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnSave)
+        val btnSaveAnother = dialogView.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnSaveAnother)
+
+        // Set title
+        tvDialogTitle.text = if (toEdit == null) "Add New Habit" else "Edit Habit"
+        if (toEdit != null) {
+            btnSaveAnother.visibility = View.GONE
+        }
+
+        // Popular habit suggestions
+        val habitSuggestions = listOf(
+            "💧 Drink water" to 8,
+            "💪 Exercise" to null,
+            "📚 Read books" to null,
+            "🧘 Meditate" to null,
+            "🚶 Walk steps" to 10000,
+            "😴 Sleep early" to null,
+            "🍎 Eat fruits" to 3,
+            "✍️ Journal" to null,
+            "🎵 Practice instrument" to null,
+            "🧹 Clean house" to null
+        )
+
+        habitSuggestions.forEach { (habitName, defaultTarget) ->
+            val chip = com.google.android.material.chip.Chip(requireContext())
+            chip.text = habitName
+            chip.isCheckable = true
+            chip.setOnClickListener {
+                etTitle.setText(habitName)
+                if (defaultTarget != null) {
+                    etTarget.setText(defaultTarget.toString())
+                    // Auto-select corresponding target chip
+                    updateTargetChipSelection(chipGroupTargets, defaultTarget)
+                } else {
+                    etTarget.setText("")
+                    chipGroupTargets.clearCheck()
+                }
+                chipGroupHabits.clearCheck()
+                chip.isChecked = false
+            }
+            chipGroupHabits.addView(chip)
+        }
+
+        // Target suggestions
+        val targetSuggestions = listOf(1, 2, 3, 5, 8, 10)
+        targetSuggestions.forEach { target ->
+            val chip = com.google.android.material.chip.Chip(requireContext())
+            chip.text = target.toString()
+            chip.isCheckable = true
+            chip.setOnClickListener {
+                etTarget.setText(target.toString())
+                chipGroupTargets.check(chip.id)
+            }
+            chipGroupTargets.addView(chip)
+        }
+
+        // Pre-fill for editing
         if (toEdit != null) {
             etTitle.setText(toEdit.title)
             etTarget.setText(toEdit.target?.toString() ?: "")
+            if (toEdit.target != null) {
+                updateTargetChipSelection(chipGroupTargets, toEdit.target!!)
+            }
         }
 
-        AlertDialog.Builder(requireContext())
-            .setTitle(if (toEdit == null) "Add Habit" else "Edit Habit")
-            .setView(v)
-            .setPositiveButton("Save") { d, _ ->
-                val title = etTitle.text.toString().trim()
-                val target = etTarget.text.toString().trim().toIntOrNull()
-                if (title.isEmpty()) {
-                    Toast.makeText(requireContext(), "Title required", Toast.LENGTH_SHORT).show()
-                    d.dismiss(); return@setPositiveButton
-                }
-                if (toEdit == null) {
-                    items.add(
-                        Habit(
-                            id = UUID.randomUUID().toString(),
-                            title = title,
-                            target = target?.takeIf { it > 0 },
-                            order = items.size
-                        )
-                    )
-                } else {
-                    toEdit.title = title
-                    toEdit.target = target?.takeIf { it > 0 }
-                }
-                saveFromItemsAndRefresh()   // <-- save from items (not adapter)
-                d.dismiss()
+        // Button listeners
+        btnCancel.setOnClickListener { dialog.dismiss() }
+        
+        btnSave.setOnClickListener { 
+            if (saveHabit(etTitle, etTarget, toEdit)) {
+                dialog.dismiss()
             }
-            .setNegativeButton("Cancel", null)
-            .show()
+        }
+
+        btnSaveAnother.setOnClickListener {
+            if (saveHabit(etTitle, etTarget, null)) {
+                // Clear fields for next habit
+                etTitle.setText("")
+                etTarget.setText("")
+                chipGroupHabits.clearCheck()
+                chipGroupTargets.clearCheck()
+                tilTitle.error = null
+                tilTarget.error = null
+            }
+        }
+
+        // Custom target input listener
+        etTarget.addTextChangedListener(object : android.text.TextWatcher {
+            override fun afterTextChanged(s: android.text.Editable?) {
+                val inputTarget = s?.toString()?.toIntOrNull()
+                if (inputTarget != null) {
+                    updateTargetChipSelection(chipGroupTargets, inputTarget)
+                } else {
+                    chipGroupTargets.clearCheck()
+                }
+            }
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+        })
+
+        dialog.show()
+    }
+
+    private fun updateTargetChipSelection(chipGroup: com.google.android.material.chip.ChipGroup, target: Int) {
+        for (i in 0 until chipGroup.childCount) {
+            val chip = chipGroup.getChildAt(i) as com.google.android.material.chip.Chip
+            if (chip.text.toString() == target.toString()) {
+                chipGroup.check(chip.id)
+                return
+            }
+        }
+        chipGroup.clearCheck()
+    }
+
+    private fun saveHabit(etTitle: com.google.android.material.textfield.TextInputEditText, 
+                         etTarget: com.google.android.material.textfield.TextInputEditText, 
+                         toEdit: Habit?): Boolean {
+        val title = etTitle.text.toString().trim()
+        val target = etTarget.text.toString().trim().toIntOrNull()
+        
+        // Get the TextInputLayout for error display
+        val tilTitle = etTitle.parent.parent as com.google.android.material.textfield.TextInputLayout
+        
+        // Clear any previous errors
+        tilTitle.error = null
+        
+        if (title.isEmpty()) {
+            tilTitle.error = "Habit title is required"
+            etTitle.requestFocus()
+            return false
+        }
+        
+        if (toEdit == null) {
+            items.add(
+                Habit(
+                    id = UUID.randomUUID().toString(),
+                    title = title,
+                    target = target?.takeIf { it > 0 },
+                    order = items.size
+                )
+            )
+        } else {
+            toEdit.title = title
+            toEdit.target = target?.takeIf { it > 0 }
+        }
+        
+        saveFromItemsAndRefresh()
+        return true
     }
 
     // -------- Swipe & Drag --------
