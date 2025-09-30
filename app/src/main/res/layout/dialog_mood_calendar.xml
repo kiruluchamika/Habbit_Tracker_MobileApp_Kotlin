@@ -20,8 +20,29 @@
             android:layout_weight="1"
             android:text="Mood Calendar"
             android:textSize="20sp"
-            android:textColor="#1A1A1A"
-             />
+            android:textColor="#1A1A1A" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnPrevMonth"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:text="‹"
+            android:textSize="20sp"
+            android:textColor="#666666"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_marginEnd="8dp"
+            app:cornerRadius="18dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnNextMonth"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:text="›"
+            android:textSize="20sp"
+            android:textColor="#666666"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_marginEnd="8dp"
+            app:cornerRadius="18dp" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnCloseCalendar"
@@ -36,12 +57,14 @@
 
     </LinearLayout>
 
-    <!-- Calendar View -->
-    <CalendarView
-        android:id="@+id/calendarView"
+    <!-- Custom Mood Calendar View -->
+    <com.example.habbittrackerapp.ui.mood.MoodCalendarView
+        android:id="@+id/moodCalendarView"
         android:layout_width="match_parent"
-        android:layout_height="320dp"
-        android:layout_marginBottom="16dp" />
+        android:layout_height="400dp"
+        android:layout_marginBottom="16dp"
+        android:background="@android:color/white"
+        android:padding="16dp" />
 
     <!-- Selected Date Info -->
     <com.google.android.material.card.MaterialCardView

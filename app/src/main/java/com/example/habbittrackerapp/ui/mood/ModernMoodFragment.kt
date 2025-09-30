@@ -313,8 +313,10 @@ class ModernMoodFragment : Fragment(R.layout.fragment_mood_modern) {
         dialog.setContentView(R.layout.dialog_mood_calendar)
         dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         
-        val calendarView = dialog.findViewById<CalendarView>(R.id.calendarView)
+        val moodCalendarView = dialog.findViewById<MoodCalendarView>(R.id.moodCalendarView)
         val btnClose = dialog.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnCloseCalendar)
+        val btnPrevMonth = dialog.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnPrevMonth)
+        val btnNextMonth = dialog.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnNextMonth)
         val cardSelectedDate = dialog.findViewById<MaterialCardView>(R.id.cardSelectedDate)
         val tvSelectedDate = dialog.findViewById<TextView>(R.id.tvSelectedDate)
         val layoutMoodForDate = dialog.findViewById<LinearLayout>(R.id.layoutMoodForDate)
@@ -323,32 +325,49 @@ class ModernMoodFragment : Fragment(R.layout.fragment_mood_modern) {
         val tvDateNote = dialog.findViewById<TextView>(R.id.tvDateNote)
         val tvNoMoodForDate = dialog.findViewById<TextView>(R.id.tvNoMoodForDate)
 
+        // Set current mood entries to the calendar
+        moodCalendarView.setMoodEntries(entries)
+        
+        // Current month tracking
+        val currentCalendar = Calendar.getInstance()
+        
         btnClose.setOnClickListener { dialog.dismiss() }
+        
+        btnPrevMonth.setOnClickListener {
+            currentCalendar.add(Calendar.MONTH, -1)
+            moodCalendarView.setCurrentMonth(
+                currentCalendar.get(Calendar.YEAR),
+                currentCalendar.get(Calendar.MONTH)
+            )
+        }
+        
+        btnNextMonth.setOnClickListener {
+            currentCalendar.add(Calendar.MONTH, 1)
+            moodCalendarView.setCurrentMonth(
+                currentCalendar.get(Calendar.YEAR),
+                currentCalendar.get(Calendar.MONTH)
+            )
+        }
 
-        calendarView.setOnDateChangeListener { _, year, month, dayOfMonth ->
-            val calendar = Calendar.getInstance()
-            calendar.set(year, month, dayOfMonth)
-            val selectedDateStr = calendarDateFormat.format(calendar.time)
-            val displayDateStr = SimpleDateFormat("MMMM d, yyyy", Locale.getDefault()).format(calendar.time)
+        moodCalendarView.onDateSelected = { selectedDateStr, moodEntry ->
+            val displayDateStr = SimpleDateFormat("MMMM d, yyyy", Locale.getDefault())
+                .format(SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).parse(selectedDateStr))
             
             tvSelectedDate.text = displayDateStr
             cardSelectedDate.visibility = View.VISIBLE
 
-            // Find mood for selected date
-            val moodForDate = entries.find { it.date == selectedDateStr }
-            
-            if (moodForDate != null) {
+            if (moodEntry != null) {
                 layoutMoodForDate.visibility = View.VISIBLE
                 tvNoMoodForDate.visibility = View.GONE
                 
-                tvDateEmoji.text = moodForDate.emoji
-                tvDateMoodName.text = getMoodName(moodForDate.score)
+                tvDateEmoji.text = moodEntry.emoji
+                tvDateMoodName.text = getMoodName(moodEntry.score)
                 
-                if (moodForDate.note.isNullOrBlank()) {
+                if (moodEntry.note.isNullOrBlank()) {
                     tvDateNote.visibility = View.GONE
                 } else {
                     tvDateNote.visibility = View.VISIBLE
-                    tvDateNote.text = moodForDate.note
+                    tvDateNote.text = moodEntry.note
                 }
             } else {
                 layoutMoodForDate.visibility = View.GONE
@@ -481,6 +500,22 @@ class ModernMoodFragment : Fragment(R.layout.fragment_mood_modern) {
         }
     }
 
+    private fun updateTodayMoodSummary() {
+        val todayKey = calendarDateFormat.format(Date())
+        val todayEntry = entries.find { it.date == todayKey }
+        
+        if (todayEntry != null) {
+            layoutTodayMood.visibility = View.VISIBLE
+            tvTodayMoodEmoji.text = todayEntry.emoji
+            tvTodayMoodName.text = getMoodName(todayEntry.score)
+            
+            val timeFormat = SimpleDateFormat("h:mm a", Locale.getDefault())
+            tvTodayMoodTime.text = timeFormat.format(Date(todayEntry.timeMillis))
+        } else {
+            layoutTodayMood.visibility = View.GONE
+        }
+    }
+
     private fun updateWeekDaysStrip() {
         weekDaysStrip.removeAllViews()
         val calendar = Calendar.getInstance()
@@ -501,29 +536,6 @@ class ModernMoodFragment : Fragment(R.layout.fragment_mood_modern) {
             tvEmoji.text = entry?.emoji ?: "⭕"
             
             weekDaysStrip.addView(dayView)
-        }
-    }
-
-    private fun updateTodayMoodSummary() {
-        val todayKey = calendarDateFormat.format(Date())
-        val todayEntry = entries.find { it.date == todayKey }
-        
-        if (todayEntry != null) {
-            layoutTodayMood.visibility = View.VISIBLE
-            tvTodayMoodEmoji.text = todayEntry.emoji
-            tvTodayMoodName.text = getMoodName(todayEntry.score)
-            
-            val timeFormat = SimpleDateFormat("h:mm a", Locale.getDefault())
-            tvTodayMoodTime.text = timeFormat.format(Date(todayEntry.timeMillis))
-            
-            // Add subtle animation
-            layoutTodayMood.alpha = 0f
-            layoutTodayMood.animate()
-                .alpha(1f)
-                .setDuration(300)
-                .start()
-        } else {
-            layoutTodayMood.visibility = View.GONE
         }
     }
 
