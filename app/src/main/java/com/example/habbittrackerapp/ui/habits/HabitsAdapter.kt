@@ -42,6 +42,15 @@ class HabitsAdapter(
         }
     }
 
+    override fun onViewRecycled(holder: RecyclerView.ViewHolder) {
+        super.onViewRecycled(holder)
+        // Clean up animations when ViewHolder is recycled
+        if (holder is ItemVH) {
+            stopPulse(holder.completionButton)
+            holder.completionButton.clearAnimation()
+        }
+    }
+
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         if (holder is InlineVH) {
             holder.btn.setOnClickListener {
@@ -65,16 +74,45 @@ class HabitsAdapter(
 
             // Completion button click
             holder.completionButton.setOnClickListener {
-                onToggle(item, !item.doneToday)
+                // Animate first, then update data and refresh
                 animateCompletionToggle(holder, !item.doneToday)
+                
+                // Update the habit data
+                onToggle(item, !item.doneToday)
+                
+                // Ensure visual state is updated after a short delay
+                holder.completionButton.postDelayed({
+                    val currentHabit = getCurrentHabit(holder)
+                    if (currentHabit != null) {
+                        updateCompletionState(holder, currentHabit)
+                    }
+                }, 350) // Slightly after animation completes
             }
 
             // Long press for menu
             holder.itemView.setOnLongClickListener { v ->
-                val p = android.widget.PopupMenu(v.context, v)
-                p.menu.add("Edit").setOnMenuItemClickListener { onEdit(item); true }
-                p.menu.add("Delete").setOnMenuItemClickListener { onDelete(item); true }
-                p.show()
+                try {
+                    val p = android.widget.PopupMenu(v.context, v)
+                    p.menu.add("Edit").setOnMenuItemClickListener { 
+                        try {
+                            onEdit(item)
+                        } catch (e: Exception) {
+                            // Handle edit errors gracefully
+                        }
+                        true 
+                    }
+                    p.menu.add("Delete").setOnMenuItemClickListener { 
+                        try {
+                            onDelete(item)
+                        } catch (e: Exception) {
+                            // Handle delete errors gracefully
+                        }
+                        true 
+                    }
+                    p.show()
+                } catch (e: Exception) {
+                    // Handle popup menu errors gracefully
+                }
                 true
             }
 
@@ -98,13 +136,31 @@ class HabitsAdapter(
 
     fun replaceAll(newItems: List<Habit>) {
         val wasEmpty = items.isEmpty()
+        val oldSize = items.size
+        
         items.clear()
         items.addAll(newItems)
-        notifyDataSetChanged()
         
-        // Add staggered animation for initial load
-        if (wasEmpty && items.isNotEmpty()) {
-            animateItemsOnFirstLoad = true
+        try {
+            // Use appropriate notification method based on the change
+            when {
+                wasEmpty && items.isNotEmpty() -> {
+                    // Initial load
+                    notifyDataSetChanged()
+                    animateItemsOnFirstLoad = true
+                }
+                oldSize == items.size -> {
+                    // Same size, likely updates
+                    notifyItemRangeChanged(1, items.size)
+                }
+                else -> {
+                    // Size changed (delete/add), use full refresh for safety
+                    notifyDataSetChanged()
+                }
+            }
+        } catch (e: Exception) {
+            // Fallback to full refresh if specific notifications fail
+            notifyDataSetChanged()
         }
     }
     
@@ -179,6 +235,9 @@ class HabitsAdapter(
     }
 
     private fun updateCompletionState(holder: ItemVH, item: Habit) {
+        // Always stop any existing animations first
+        stopPulse(holder.completionButton)
+        
         // Reset all visual states
         holder.completionCheck.visibility = View.GONE
         holder.progressCompletion.visibility = View.GONE
@@ -191,35 +250,45 @@ class HabitsAdapter(
             
             if (item.doneToday) {
                 // Completed target
-                stopPulse(holder.completionButton)
                 holder.completionButton.setBackgroundResource(R.drawable.bg_completion_completed)
                 holder.completionCheck.visibility = View.VISIBLE
                 animateCheckAppearance(holder.completionCheck)
             } else {
-                // In progress
+                // In progress or not started
                 holder.completionButton.setBackgroundResource(R.drawable.bg_completion_pending)
-                holder.progressCompletion.visibility = View.VISIBLE
-                holder.progressCompletion.progress = progress
                 
                 if (item.countToday > 0) {
+                    // Show progress
+                    holder.progressCompletion.visibility = View.VISIBLE
+                    holder.progressCompletion.progress = progress
                     holder.targetCounter.visibility = View.VISIBLE
                     holder.targetCounter.text = "${item.countToday}/${item.target}"
                 } else {
+                    // Show plus icon for initial state
                     holder.plusIcon.visibility = View.VISIBLE
-                    addSubtlePulse(holder.completionButton)
+                    // Force layout to ensure visibility is properly set
+                    holder.plusIcon.requestLayout()
+                    // Add pulse after a short delay to ensure visibility is set
+                    holder.completionButton.postDelayed({
+                        addSubtlePulse(holder.completionButton)
+                    }, 50)
                 }
             }
         } else {
             // Simple yes/no habit
             if (item.doneToday) {
-                stopPulse(holder.completionButton)
                 holder.completionButton.setBackgroundResource(R.drawable.bg_completion_completed)
                 holder.completionCheck.visibility = View.VISIBLE
                 animateCheckAppearance(holder.completionCheck)
             } else {
                 holder.completionButton.setBackgroundResource(R.drawable.bg_completion_pending)
                 holder.plusIcon.visibility = View.VISIBLE
-                addSubtlePulse(holder.completionButton)
+                // Force layout to ensure visibility is properly set
+                holder.plusIcon.requestLayout()
+                // Add pulse after a short delay to ensure visibility is set
+                holder.completionButton.postDelayed({
+                    addSubtlePulse(holder.completionButton)
+                }, 50)
             }
         }
     }
@@ -245,34 +314,41 @@ class HabitsAdapter(
         animatorSet.duration = 300
         animatorSet.interpolator = android.view.animation.OvershootInterpolator()
         animatorSet.start()
-
-        // Delayed update to show the bounce effect first
-        animatorSet.addListener(object : android.animation.Animator.AnimatorListener {
-            override fun onAnimationStart(animation: android.animation.Animator) {}
-            override fun onAnimationEnd(animation: android.animation.Animator) {
-                updateCompletionState(holder, getCurrentHabit(holder))
-            }
-            override fun onAnimationCancel(animation: android.animation.Animator) {}
-            override fun onAnimationRepeat(animation: android.animation.Animator) {}
-        })
+        
+        // Note: We don't update completion state here anymore to avoid conflicts
+        // The state will be updated by the next refresh cycle naturally
     }
 
-    private fun getCurrentHabit(holder: ItemVH): Habit {
-        val position = holder.adapterPosition
-        return items[position - 1] // Account for header
+    private fun getCurrentHabit(holder: ItemVH): Habit? {
+        val position = holder.bindingAdapterPosition
+        return if (position != RecyclerView.NO_POSITION && position > 0 && position <= items.size) {
+            items[position - 1] // Account for header
+        } else {
+            null
+        }
     }
 
     private fun addSubtlePulse(view: View) {
-        // Clear any existing animations
+        // Clear any existing animations first
         view.clearAnimation()
         
-        // Add subtle pulse effect to draw attention
-        val animation = android.view.animation.AnimationUtils.loadAnimation(view.context, R.anim.pulse_animation)
-        view.startAnimation(animation)
+        // Only add pulse if the view is visible and attached
+        if (view.visibility == View.VISIBLE && view.isAttachedToWindow) {
+            try {
+                val animation = android.view.animation.AnimationUtils.loadAnimation(view.context, R.anim.pulse_animation)
+                view.startAnimation(animation)
+            } catch (e: Exception) {
+                // Silently catch any animation issues
+            }
+        }
     }
 
     private fun stopPulse(view: View) {
-        view.clearAnimation()
+        try {
+            view.clearAnimation()
+        } catch (e: Exception) {
+            // Silently catch any animation issues
+        }
     }
 
     private fun animateItemEntrance(holder: ItemVH, position: Int) {
