@@ -14,4 +14,28 @@
     <color name="dc_stroke">#D8E1EF</color>
     <color name="dc_error">#E53935</color>
     <color name="dc_success">#2E7D32</color>
+    
+    <!-- Modern UI Colors -->
+    <color name="modern_primary">#4C6EF5</color>
+    <color name="modern_primary_light">#748FFC</color>
+    <color name="modern_accent">#51CF66</color>
+    <color name="modern_warning">#FFD43B</color>
+    <color name="modern_error">#FF6B6B</color>
+    
+    <color name="modern_bg">#FAFBFC</color>
+    <color name="modern_bg_secondary">#F1F3F4</color>
+    <color name="modern_card_bg">#FFFFFF</color>
+    <color name="modern_surface">#FFFFFF</color>
+    
+    <color name="modern_text_primary">#1A1D29</color>
+    <color name="modern_text_secondary">#6B7280</color>
+    <color name="modern_text_muted">#9CA3AF</color>
+    <color name="modern_text_disabled">#D1D5DB</color>
+    
+    <color name="modern_border">#E5E7EB</color>
+    <color name="modern_border_focus">#4C6EF5</color>
+    
+    <color name="modern_success">#10B981</color>
+    <color name="modern_success_bg">#ECFDF5</color>
+    <color name="modern_success_light">#D1FAE5</color>
 </resources>

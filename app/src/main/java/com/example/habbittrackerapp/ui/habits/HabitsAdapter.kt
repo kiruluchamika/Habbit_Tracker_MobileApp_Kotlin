@@ -1,9 +1,12 @@
 package com.example.habbittrackerapp.ui.habits
 
+import android.animation.AnimatorSet
+import android.animation.ObjectAnimator
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.*
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.example.habbittrackerapp.R
 import com.example.habbittrackerapp.data.Habit
@@ -34,7 +37,7 @@ class HabitsAdapter(
             val v = inf.inflate(R.layout.row_habit_add_inline, parent, false)
             InlineVH(v)
         } else {
-            val v = inf.inflate(R.layout.row_habit, parent, false)
+            val v = inf.inflate(R.layout.item_habit_modern, parent, false)
             ItemVH(v)
         }
     }
@@ -51,38 +54,42 @@ class HabitsAdapter(
         } else if (holder is ItemVH) {
             val item = items[position - 1]
 
-            holder.title.text = item.title
-            holder.streak.text = "  🔥 ${item.streak}"
+            // Set habit details
+            holder.habitIcon.text = getHabitEmoji(item.title)
+            holder.habitName.text = item.title
+            holder.habitStreak.text = "🔥 ${item.streak} day streak"
+            holder.habitTime.text = getHabitTimeLabel(item)
 
-            // Checkbox
-            holder.cb.setOnCheckedChangeListener(null)
-            holder.cb.isChecked = item.doneToday
-            holder.cb.setOnCheckedChangeListener { _, isChecked -> onToggle(item, isChecked) }
+            // Update completion state with animation
+            updateCompletionState(holder, item)
 
-            // Stepper vs mini text
-            if (item.target != null && item.target!! > 0) {
-                holder.stepper.visibility = View.VISIBLE
-                holder.tvMini.text = "${item.countToday}/${item.target} today"
-                holder.tvCount.text = "${item.countToday}/${item.target}"
-
-                holder.btnPlus.setOnClickListener { onPlusOne(item) }
-                holder.btnMinus.setOnClickListener { onMinusOne(item) }
-            } else {
-                holder.stepper.visibility = View.GONE
-                holder.tvMini.text = if (item.doneToday) "Completed" else "Not yet"
+            // Completion button click
+            holder.completionButton.setOnClickListener {
+                onToggle(item, !item.doneToday)
+                animateCompletionToggle(holder, !item.doneToday)
             }
 
-            // menu
-            holder.more.setOnClickListener { v ->
-                val p = android.widget.PopupMenu(v.context, holder.more)
+            // Long press for menu
+            holder.itemView.setOnLongClickListener { v ->
+                val p = android.widget.PopupMenu(v.context, v)
                 p.menu.add("Edit").setOnMenuItemClickListener { onEdit(item); true }
                 p.menu.add("Delete").setOnMenuItemClickListener { onDelete(item); true }
                 p.show()
+                true
             }
 
-            // drag
-            holder.drag.setOnTouchListener { _, _ ->
-                onStartDrag(holder); false
+            // Handle stepper functionality if item has target
+            if (item.target != null && item.target!! > 0) {
+                holder.habitTime.text = "${item.countToday}/${item.target} today"
+                
+                // Add plus/minus actions via click and long-click
+                holder.completionButton.setOnClickListener { onPlusOne(item) }
+                holder.completionButton.setOnLongClickListener { onMinusOne(item); true }
+            }
+
+            // Add entrance animation for smooth appearance
+            if (animateItemsOnFirstLoad) {
+                animateItemEntrance(holder, position)
             }
         }
     }
@@ -90,10 +97,18 @@ class HabitsAdapter(
     override fun getItemCount(): Int = items.size + 1
 
     fun replaceAll(newItems: List<Habit>) {
+        val wasEmpty = items.isEmpty()
         items.clear()
         items.addAll(newItems)
         notifyDataSetChanged()
+        
+        // Add staggered animation for initial load
+        if (wasEmpty && items.isNotEmpty()) {
+            animateItemsOnFirstLoad = true
+        }
     }
+    
+    private var animateItemsOnFirstLoad = false
 
     fun swap(from: Int, to: Int) {
         val f = from - 1
@@ -113,16 +128,108 @@ class HabitsAdapter(
     }
 
     inner class ItemVH(v: View) : RecyclerView.ViewHolder(v) {
-        val drag: ImageView = v.findViewById(R.id.dragHandle)
-        val cb: CheckBox = v.findViewById(R.id.cbDone)
-        val title: TextView = v.findViewById(R.id.tvTitle)
-        val tvMini: TextView = v.findViewById(R.id.tvMini)
-        val streak: TextView = v.findViewById(R.id.tvStreak)
-        val more: ImageButton = v.findViewById(R.id.btnMore)
+        val habitIcon: TextView = v.findViewById(R.id.tvHabitIcon)
+        val habitName: TextView = v.findViewById(R.id.tvHabitName)
+        val habitStreak: TextView = v.findViewById(R.id.tvHabitStreak)
+        val habitTime: TextView = v.findViewById(R.id.tvHabitTime)
+        val completionButton: androidx.cardview.widget.CardView = v.findViewById(R.id.cardCompletionButton)
+        val completionCheck: ImageView = v.findViewById(R.id.ivCompletionCheck)
+        val completionCircle: TextView = v.findViewById(R.id.tvCompletionCircle)
+        
+        // For backward compatibility with existing logic
+        val drag: ImageView? = null // Not used in modern layout
+        val cb: CheckBox? = null // We'll handle completion differently
+        val title: TextView = habitName // Map to new field
+        val tvMini: TextView? = null
+        val streak: TextView = habitStreak
+        val more: ImageButton? = null // Will use long-press instead
+        
+        val stepper: LinearLayout? = null // Not used in this layout
+        val btnMinus: ImageButton? = null
+        val btnPlus: ImageButton? = null
+        val tvCount: TextView? = null
+    }
 
-        val stepper: LinearLayout = v.findViewById(R.id.stepper)
-        val btnMinus: ImageButton = v.findViewById(R.id.btnMinus)
-        val btnPlus: ImageButton = v.findViewById(R.id.btnPlus)
-        val tvCount: TextView = v.findViewById(R.id.tvCount)
+    private fun getHabitEmoji(title: String): String {
+        return when {
+            title.contains("water", ignoreCase = true) || title.contains("drink", ignoreCase = true) -> "💧"
+            title.contains("exercise", ignoreCase = true) || title.contains("workout", ignoreCase = true) -> "💪"
+            title.contains("read", ignoreCase = true) || title.contains("book", ignoreCase = true) -> "📚"
+            title.contains("sleep", ignoreCase = true) || title.contains("bed", ignoreCase = true) -> "😴"
+            title.contains("meditat", ignoreCase = true) -> "🧘"
+            title.contains("walk", ignoreCase = true) -> "🚶"
+            title.contains("run", ignoreCase = true) -> "🏃"
+            title.contains("eat", ignoreCase = true) || title.contains("food", ignoreCase = true) -> "🍎"
+            title.contains("study", ignoreCase = true) -> "📖"
+            title.contains("write", ignoreCase = true) -> "✍️"
+            title.contains("music", ignoreCase = true) -> "🎵"
+            title.contains("clean", ignoreCase = true) -> "🧹"
+            else -> "⭐"
+        }
+    }
+
+    private fun getHabitTimeLabel(item: Habit): String {
+        return if (item.target != null && item.target!! > 0) {
+            "${item.countToday}/${item.target} today"
+        } else {
+            if (item.doneToday) "Completed today" else "Not completed yet"
+        }
+    }
+
+    private fun updateCompletionState(holder: ItemVH, item: Habit) {
+        if (item.doneToday) {
+            holder.completionButton.setCardBackgroundColor(
+                ContextCompat.getColor(holder.itemView.context, R.color.modern_success)
+            )
+            holder.completionCheck.visibility = View.VISIBLE
+        } else {
+            holder.completionButton.setCardBackgroundColor(
+                ContextCompat.getColor(holder.itemView.context, android.R.color.transparent)
+            )
+            holder.completionCheck.visibility = View.GONE
+        }
+    }
+
+    private fun animateCompletionToggle(holder: ItemVH, isCompleted: Boolean) {
+        // Scale animation for completion feedback
+        val scaleX = ObjectAnimator.ofFloat(holder.completionButton, "scaleX", 1f, 1.2f, 1f)
+        val scaleY = ObjectAnimator.ofFloat(holder.completionButton, "scaleY", 1f, 1.2f, 1f)
+        
+        val animatorSet = AnimatorSet()
+        animatorSet.playTogether(scaleX, scaleY)
+        animatorSet.duration = 200
+        animatorSet.start()
+
+        // Update visual state
+        if (isCompleted) {
+            holder.completionButton.setCardBackgroundColor(
+                ContextCompat.getColor(holder.itemView.context, R.color.modern_success)
+            )
+            holder.completionCheck.visibility = View.VISIBLE
+        } else {
+            holder.completionButton.setCardBackgroundColor(
+                ContextCompat.getColor(holder.itemView.context, android.R.color.transparent)
+            )
+            holder.completionCheck.visibility = View.GONE
+        }
+    }
+
+    private fun animateItemEntrance(holder: ItemVH, position: Int) {
+        holder.itemView.alpha = 0f
+        holder.itemView.translationY = 100f
+        
+        holder.itemView.animate()
+            .alpha(1f)
+            .translationY(0f)
+            .setDuration(300)
+            .setStartDelay((position * 50).toLong()) // Stagger animations
+            .setInterpolator(android.view.animation.DecelerateInterpolator())
+            .withEndAction {
+                // Reset animation flag after last item animates
+                if (position == items.size) {
+                    animateItemsOnFirstLoad = false
+                }
+            }
+            .start()
     }
 }
