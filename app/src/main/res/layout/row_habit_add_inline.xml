@@ -8,16 +8,22 @@
         android:layout_width="0dp" android:layout_height="wrap_content"
         android:layout_weight="1"
         android:hint="New habit title..."
+        android:textColorHint="#CCFFFFFF"
+        android:textColor="@android:color/white"
         android:maxLines="1"/>
 
     <EditText
         android:id="@+id/etNewTarget"
         android:layout_width="80dp" android:layout_height="wrap_content"
         android:inputType="number"
-        android:hint="target"/>
+        android:hint="target"
+        android:textColorHint="#CCFFFFFF"
+        android:textColor="@android:color/white"/>
 
     <Button
         android:id="@+id/btnAddInline"
         android:text="Add"
+        android:textColor="@android:color/white"
+        android:background="?android:attr/selectableItemBackground"
         android:layout_width="wrap_content" android:layout_height="wrap_content"/>
 </LinearLayout>
