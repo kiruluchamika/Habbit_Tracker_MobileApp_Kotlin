@@ -6,7 +6,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import com.example.habbittrackerapp.ui.habits.HabitsFragment
 import com.example.habbittrackerapp.ui.hydration.HydrationFragment
-import com.example.habbittrackerapp.ui.mood.MoodFragment
+import com.example.habbittrackerapp.ui.mood.ModernMoodFragment
 import com.example.habbittrackerapp.ui.settings.SettingsFragment
 import com.google.android.material.bottomappbar.BottomAppBar
 import com.google.android.material.bottomnavigation.BottomNavigationView
@@ -31,7 +31,7 @@ class MainActivity : AppCompatActivity() {
         bottomNav.setOnItemSelectedListener { item ->
             when (item.itemId) {
                 R.id.nav_habits    -> load(HabitsFragment())
-                R.id.nav_mood      -> load(MoodFragment())
+                R.id.nav_mood      -> load(ModernMoodFragment())
                 R.id.nav_hydration -> load(HydrationFragment())
                 R.id.nav_settings  -> load(SettingsFragment())
             }
@@ -55,7 +55,8 @@ class MainActivity : AppCompatActivity() {
             dialog.dismiss(); (currentFragment() as? HabitsFragment)?.openAddHabitDialog()
         }
         v.findViewById<View>(R.id.actionLogMood).setOnClickListener {
-            dialog.dismiss(); (currentFragment() as? MoodFragment)?.let { it.openPicker() }
+            dialog.dismiss()
+            // Modern mood fragment handles mood selection differently
         }
         v.findViewById<View>(R.id.actionAdd250).setOnClickListener {
             dialog.dismiss(); (currentFragment() as? HydrationFragment)?.addWater(250)
