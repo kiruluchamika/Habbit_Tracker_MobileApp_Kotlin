@@ -8,6 +8,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.example.habbittrackerapp.auth.AuthManager
 
 class SplashActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -17,11 +18,21 @@ class SplashActivity : AppCompatActivity() {
         Handler(Looper.getMainLooper()).postDelayed({
             val prefs = getSharedPreferences("digicare_prefs", MODE_PRIVATE)
             val firstRun = prefs.getBoolean("first_run", true)
+            val auth = AuthManager(this)
 
-            if (firstRun) {
-                startActivity(Intent(this, OnboardingActivity::class.java))
-            } else {
-                startActivity(Intent(this, MainActivity::class.java))
+            when {
+                firstRun -> {
+                    // First time app launch - show onboarding
+                    startActivity(Intent(this, OnboardingActivity::class.java))
+                }
+                auth.isSignedIn() -> {
+                    // User is already signed in - go to main app
+                    startActivity(Intent(this, MainActivity::class.java))
+                }
+                else -> {
+                    // User needs to sign in
+                    startActivity(Intent(this, SignInActivity::class.java))
+                }
             }
             finish()
         }, 2000) // 2 seconds

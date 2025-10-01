@@ -1,9 +1,12 @@
 package com.example.habbittrackerapp.ui.hydration
 
+import android.animation.AnimatorSet
+import android.animation.ObjectAnimator
 import android.app.AlertDialog
 import android.app.TimePickerDialog
 import android.os.Bundle
 import android.view.View
+import android.view.animation.AnimationUtils
 import android.widget.*
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -12,6 +15,9 @@ import com.example.habbittrackerapp.R
 import com.example.habbittrackerapp.data.HydrationEntry
 import com.example.habbittrackerapp.data.HydrationSettings
 import com.example.habbittrackerapp.data.HydrationStore
+import com.example.habbittrackerapp.data.SettingsStore
+import com.example.habbittrackerapp.data.AppSettings
+import com.example.habbittrackerapp.auth.AuthManager
 import com.example.habbittrackerapp.hydration.HydrationReminderWorker
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.TextInputEditText
@@ -23,8 +29,11 @@ import kotlin.math.roundToInt
 class ModernHydrationFragment : Fragment(R.layout.fragment_hydration_modern) {
 
     private lateinit var store: HydrationStore
+    private lateinit var settingsStore: SettingsStore
+    private lateinit var auth: AuthManager
     
     // Header Views
+    private lateinit var tvGreeting: TextView
     private lateinit var tvDate: TextView
     private lateinit var btnSettings: ImageButton
     
@@ -64,11 +73,16 @@ class ModernHydrationFragment : Fragment(R.layout.fragment_hydration_modern) {
         super.onViewCreated(view, savedInstanceState)
         
         store = HydrationStore(requireContext())
+        settingsStore = SettingsStore(requireContext())
+        auth = AuthManager(requireContext())
         initViews(view)
         setupListeners()
         setupRecyclerView()
+        setupAnimations()
         refreshUI()
         updateDate()
+        updateQuickAddButtons()
+        updateGreeting()
         
         // Initialize reminders
         val settings = store.loadSettings()
@@ -76,9 +90,17 @@ class ModernHydrationFragment : Fragment(R.layout.fragment_hydration_modern) {
             HydrationReminderWorker.scheduleReminders(requireContext())
         }
     }
+
+    override fun onResume() {
+        super.onResume()
+        // Refresh UI when returning from settings or other fragments
+        refreshUI()
+        updateQuickAddButtons()
+    }
     
     private fun initViews(view: View) {
         // Header
+        tvGreeting = view.findViewById(R.id.tvGreeting)
         tvDate = view.findViewById(R.id.tvDate)
         btnSettings = view.findViewById(R.id.btnSettings)
         
@@ -114,9 +136,18 @@ class ModernHydrationFragment : Fragment(R.layout.fragment_hydration_modern) {
     }
     
     private fun setupListeners() {
-        btnAdd100.setOnClickListener { addWater(100) }
-        btnAdd250.setOnClickListener { addWater(250) }
-        btnAdd500.setOnClickListener { addWater(500) }
+        btnAdd100.setOnClickListener { 
+            val appSettings = settingsStore.loadSettings()
+            addWater(100) // Keep 100ml as fixed small amount
+        }
+        btnAdd250.setOnClickListener { 
+            val appSettings = settingsStore.loadSettings()
+            addWater(appSettings.quickPreset1) 
+        }
+        btnAdd500.setOnClickListener { 
+            val appSettings = settingsStore.loadSettings()
+            addWater(appSettings.quickPreset2) 
+        }
         btnCustom.setOnClickListener { showCustomAmountDialog() }
         
         fabQuickAdd.setOnClickListener { addWater(store.loadSettings().cupSize) }
@@ -158,8 +189,8 @@ class ModernHydrationFragment : Fragment(R.layout.fragment_hydration_modern) {
             showAchievement()
         }
         
-        // Animate the water drop
-        animateWaterDrop()
+        // Enhanced water addition animation
+        animateWaterAddition(amount)
     }
     
     private fun refreshUI() {
@@ -273,6 +304,22 @@ class ModernHydrationFragment : Fragment(R.layout.fragment_hydration_modern) {
         tvDate.text = "Today, $today"
     }
     
+    private fun updateQuickAddButtons() {
+        val appSettings = settingsStore.loadSettings()
+        val units = appSettings.units
+        
+        // Update button texts with current settings
+        btnAdd100.text = "100 $units"
+        btnAdd250.text = "${appSettings.quickPreset1} $units"
+        btnAdd500.text = "${appSettings.quickPreset2} $units"
+    }
+    
+    private fun updateGreeting() {
+        val userName = auth.name() ?: "User"
+        val firstName = userName.split(" ").firstOrNull() ?: userName
+        tvGreeting.text = "Hello, $firstName! 💧"
+    }
+
     private fun showCustomAmountDialog() {
         val view = layoutInflater.inflate(R.layout.dialog_custom_water, null)
         val etAmount = view.findViewById<TextInputEditText>(R.id.etCustomAmount)
@@ -375,5 +422,148 @@ class ModernHydrationFragment : Fragment(R.layout.fragment_hydration_modern) {
                     .start()
             }
             .start()
+    }
+    
+    private fun setupAnimations() {
+        // Enhanced entrance animations with staggered effect
+        view?.let { v ->
+            v.alpha = 0f
+            v.translationY = 80f
+            
+            // Main container fade in
+            v.animate()
+                .alpha(1f)
+                .translationY(0f)
+                .setDuration(500)
+                .setInterpolator(android.view.animation.DecelerateInterpolator())
+                .start()
+            
+            // Animate progress section
+            animateProgressSectionEntrance()
+            
+            // Animate quick add buttons with stagger
+            animateQuickAddButtonsEntrance()
+            
+            // Start continuous water drop animation
+            startWaterDropBreathing()
+        }
+        
+        // Setup button interaction animations
+        setupButtonAnimations()
+    }
+    
+    private fun animateProgressSectionEntrance() {
+        // Progress bar animation
+        progressWater.alpha = 0f
+        progressWater.scaleX = 0.8f
+        progressWater.animate()
+            .alpha(1f)
+            .scaleX(1f)
+            .setStartDelay(200)
+            .setDuration(400)
+            .setInterpolator(android.view.animation.OvershootInterpolator(0.5f))
+            .start()
+            
+        // Progress text animation
+        tvProgress.alpha = 0f
+        tvProgress.translationX = -30f
+        tvProgress.animate()
+            .alpha(1f)
+            .translationX(0f)
+            .setStartDelay(300)
+            .setDuration(300)
+            .start()
+            
+        // Percentage text animation
+        tvPercentage.alpha = 0f
+        tvPercentage.translationX = 30f
+        tvPercentage.animate()
+            .alpha(1f)
+            .translationX(0f)
+            .setStartDelay(350)
+            .setDuration(300)
+            .start()
+    }
+    
+    private fun animateQuickAddButtonsEntrance() {
+        val buttons = listOf(btnAdd100, btnAdd250, btnAdd500, btnCustom)
+        
+        buttons.forEachIndexed { index, button ->
+            button.alpha = 0f
+            button.translationY = 40f
+            button.scaleX = 0.8f
+            button.scaleY = 0.8f
+            
+            button.animate()
+                .alpha(1f)
+                .translationY(0f)
+                .scaleX(1f)
+                .scaleY(1f)
+                .setStartDelay((400 + index * 100).toLong())
+                .setDuration(300)
+                .setInterpolator(android.view.animation.OvershootInterpolator(0.3f))
+                .start()
+        }
+    }
+    
+    private fun startWaterDropBreathing() {
+        val breatheAnimation = ObjectAnimator.ofFloat(tvDropEmoji, "alpha", 0.6f, 1.0f)
+        breatheAnimation.duration = 1500
+        breatheAnimation.repeatMode = ObjectAnimator.REVERSE
+        breatheAnimation.repeatCount = ObjectAnimator.INFINITE
+        breatheAnimation.interpolator = android.view.animation.AccelerateDecelerateInterpolator()
+        breatheAnimation.start()
+    }
+    
+    private fun setupButtonAnimations() {
+        val buttons = listOf(btnAdd100, btnAdd250, btnAdd500, btnCustom)
+        
+        buttons.forEach { button ->
+            button.setOnTouchListener { v, event ->
+                when (event.action) {
+                    android.view.MotionEvent.ACTION_DOWN -> {
+                        animateButtonPress(v as MaterialButton, true)
+                    }
+                    android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> {
+                        animateButtonPress(v as MaterialButton, false)
+                    }
+                }
+                false
+            }
+        }
+    }
+    
+    private fun animateButtonPress(button: MaterialButton, pressed: Boolean) {
+        val scale = if (pressed) 0.95f else 1.0f
+        val elevation = if (pressed) 6f else 2f
+        
+        val scaleX = ObjectAnimator.ofFloat(button, "scaleX", scale)
+        val scaleY = ObjectAnimator.ofFloat(button, "scaleY", scale)
+        val elevationAnim = ObjectAnimator.ofFloat(button, "elevation", elevation)
+        
+        val animatorSet = AnimatorSet()
+        animatorSet.playTogether(scaleX, scaleY, elevationAnim)
+        animatorSet.duration = 100
+        animatorSet.start()
+    }
+    
+    private fun animateWaterAddition(amount: Int) {
+        // Create ripple effect for water addition
+        val waterRipple = ObjectAnimator.ofFloat(progressWater, "scaleY", 1f, 1.1f, 1f)
+        waterRipple.duration = 400
+        waterRipple.interpolator = android.view.animation.BounceInterpolator()
+        
+        // Animate water drop with celebration
+        val dropCelebration = AnimatorSet().apply {
+            playSequentially(
+                ObjectAnimator.ofFloat(tvDropEmoji, "scaleX", 1f, 1.5f).setDuration(200),
+                ObjectAnimator.ofFloat(tvDropEmoji, "scaleX", 1.5f, 1f).setDuration(200)
+            )
+        }
+        
+        // Play animations together
+        val celebrationSet = AnimatorSet()
+        celebrationSet.playTogether(waterRipple, dropCelebration)
+        celebrationSet.start()
     }
 }
