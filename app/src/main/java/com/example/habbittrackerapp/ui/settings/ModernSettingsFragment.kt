@@ -18,10 +18,10 @@ import com.example.habbittrackerapp.data.HydrationStore
 import com.example.habbittrackerapp.data.SettingsStore
 import com.example.habbittrackerapp.auth.AuthManager
 import com.example.habbittrackerapp.SignInActivity
+import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
-import com.google.android.material.textfield.TextInputEditText
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -40,6 +40,8 @@ class ModernSettingsFragment : Fragment(R.layout.fragment_settings_modern) {
     // Reminders & Notifications Views
     private lateinit var switchHydrationReminders: SwitchCompat
     private lateinit var chipGroupInterval: ChipGroup
+    private lateinit var layoutCustomInterval: LinearLayout
+    private lateinit var etCustomInterval: TextInputEditText
     private lateinit var tvQuietStartTime: TextView
     private lateinit var tvQuietEndTime: TextView
     private lateinit var switchSound: SwitchCompat
@@ -62,10 +64,6 @@ class ModernSettingsFragment : Fragment(R.layout.fragment_settings_modern) {
     private lateinit var tvMoodPromptTime: TextView
     private lateinit var chipGroupEmojiSet: ChipGroup
     private lateinit var switchPrivacyMode: SwitchCompat
-
-    // Appearance Views
-    private lateinit var chipGroupTheme: ChipGroup
-    private lateinit var chipGroupTextSize: ChipGroup
 
     // Widgets & Quick Actions Views
     private lateinit var switchWidget: SwitchCompat
@@ -102,6 +100,8 @@ class ModernSettingsFragment : Fragment(R.layout.fragment_settings_modern) {
         // Reminders & Notifications
         switchHydrationReminders = view.findViewById(R.id.switchHydrationReminders)
         chipGroupInterval = view.findViewById(R.id.chipGroupInterval)
+        layoutCustomInterval = view.findViewById(R.id.layoutCustomInterval)
+        etCustomInterval = view.findViewById(R.id.etCustomInterval)
         tvQuietStartTime = view.findViewById(R.id.tvQuietStartTime)
         tvQuietEndTime = view.findViewById(R.id.tvQuietEndTime)
         switchSound = view.findViewById(R.id.switchSound)
@@ -124,10 +124,6 @@ class ModernSettingsFragment : Fragment(R.layout.fragment_settings_modern) {
         tvMoodPromptTime = view.findViewById(R.id.tvMoodPromptTime)
         chipGroupEmojiSet = view.findViewById(R.id.chipGroupEmojiSet)
         switchPrivacyMode = view.findViewById(R.id.switchPrivacyMode)
-
-        // Appearance
-        chipGroupTheme = view.findViewById(R.id.chipGroupTheme)
-        chipGroupTextSize = view.findViewById(R.id.chipGroupTextSize)
 
         // Widgets & Quick Actions
         switchWidget = view.findViewById(R.id.switchWidget)
@@ -205,19 +201,21 @@ class ModernSettingsFragment : Fragment(R.layout.fragment_settings_modern) {
         switchQuickTile.setOnCheckedChangeListener { _, _ -> saveSettings() }
 
         // All chip groups
-        chipGroupInterval.setOnCheckedStateChangeListener { _, _ -> saveSettings() }
+        chipGroupInterval.setOnCheckedStateChangeListener { _, _ -> 
+            handleIntervalSelection()
+            saveSettings()
+        }
         chipGroupSnooze.setOnCheckedStateChangeListener { _, _ -> saveSettings() }
         chipGroupUnits.setOnCheckedStateChangeListener { _, _ -> saveSettings() }
         chipGroupWeekStart.setOnCheckedStateChangeListener { _, _ -> saveSettings() }
         chipGroupEmojiSet.setOnCheckedStateChangeListener { _, _ -> saveSettings() }
-        chipGroupTheme.setOnCheckedStateChangeListener { _, _ -> saveSettings() }
-        chipGroupTextSize.setOnCheckedStateChangeListener { _, _ -> saveSettings() }
 
         // Text fields - save when focus is lost
         etDailyGoal.setOnFocusChangeListener { _, hasFocus -> if (!hasFocus) saveSettings() }
         etPreset1.setOnFocusChangeListener { _, hasFocus -> if (!hasFocus) saveSettings() }
         etPreset2.setOnFocusChangeListener { _, hasFocus -> if (!hasFocus) saveSettings() }
         etHabitTarget.setOnFocusChangeListener { _, hasFocus -> if (!hasFocus) saveSettings() }
+        etCustomInterval.setOnFocusChangeListener { _, hasFocus -> if (!hasFocus) saveSettings() }
     }
 
     private fun loadCurrentSettings() {
@@ -257,10 +255,6 @@ class ModernSettingsFragment : Fragment(R.layout.fragment_settings_modern) {
         selectChipByText(chipGroupEmojiSet, currentSettings.emojiSet)
         switchPrivacyMode.isChecked = currentSettings.privacyMode
 
-        // Appearance
-        selectChipByText(chipGroupTheme, currentSettings.theme)
-        selectChipByText(chipGroupTextSize, currentSettings.textSize)
-
         // Widgets & Quick Actions
         switchWidget.isChecked = currentSettings.homeScreenWidget
         switchQuickTile.isChecked = currentSettings.quickSettingsTile
@@ -292,9 +286,6 @@ class ModernSettingsFragment : Fragment(R.layout.fragment_settings_modern) {
             moodPromptTime = currentSettings.moodPromptTime,
             emojiSet = getSelectedChipText(chipGroupEmojiSet) ?: "Classic",
             privacyMode = switchPrivacyMode.isChecked,
-            
-            theme = getSelectedChipText(chipGroupTheme) ?: "System Default",
-            textSize = getSelectedChipText(chipGroupTextSize) ?: "Default",
             
             homeScreenWidget = switchWidget.isChecked,
             quickSettingsTile = switchQuickTile.isChecked
@@ -330,12 +321,7 @@ class ModernSettingsFragment : Fragment(R.layout.fragment_settings_modern) {
         }
         
         // Show feedback to user
-        val message = if (currentSettings.hydrationRemindersEnabled) {
-            "Settings saved! Notifications scheduled every ${currentSettings.reminderInterval} minutes ✓"
-        } else {
-            "Settings saved! Notifications disabled ✓"
-        }
-        Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show()
+        Toast.makeText(requireContext(), "Settings saved!", Toast.LENGTH_SHORT).show()
     }
     
     private fun sendTestNotification() {
@@ -502,7 +488,12 @@ class ModernSettingsFragment : Fragment(R.layout.fragment_settings_modern) {
             45 -> R.id.chip45min
             60 -> R.id.chip60min
             90 -> R.id.chip90min
-            else -> R.id.chip60min
+            else -> {
+                // For custom intervals, select custom chip and set the value
+                etCustomInterval.setText(interval.toString())
+                layoutCustomInterval.visibility = View.VISIBLE
+                R.id.chipCustomInterval
+            }
         }
         chipGroup.check(chipId)
     }
@@ -527,6 +518,11 @@ class ModernSettingsFragment : Fragment(R.layout.fragment_settings_modern) {
         }
     }
 
+    private fun handleIntervalSelection() {
+        val isCustomSelected = chipGroupInterval.checkedChipId == R.id.chipCustomInterval
+        layoutCustomInterval.visibility = if (isCustomSelected) View.VISIBLE else View.GONE
+    }
+    
     private fun getSelectedInterval(): Int {
         return when (chipGroupInterval.checkedChipId) {
             R.id.chip15min -> 15
@@ -534,6 +530,20 @@ class ModernSettingsFragment : Fragment(R.layout.fragment_settings_modern) {
             R.id.chip45min -> 45
             R.id.chip60min -> 60
             R.id.chip90min -> 90
+            R.id.chipCustomInterval -> {
+                val customValue = etCustomInterval.text.toString().toIntOrNull()
+                when {
+                    customValue == null || customValue <= 0 -> {
+                        etCustomInterval.setText("60")
+                        60
+                    }
+                    customValue > 999 -> {
+                        etCustomInterval.setText("999")
+                        999
+                    }
+                    else -> customValue
+                }
+            }
             else -> 60
         }
     }
