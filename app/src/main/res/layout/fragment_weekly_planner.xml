@@ -46,6 +46,40 @@
 
         </androidx.cardview.widget.CardView>
 
+        <!-- Header with Add Button -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="16dp">
+
+            <TextView
+                android:text="📋 Weekly Schedule"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:textColor="?attr/colorOnSurface"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:fontFamily="sans-serif-medium" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnAddSlot"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:text="+ Add Slot"
+                android:textSize="12sp"
+                android:textColor="@android:color/white"
+                app:backgroundTint="@color/colorPrimary"
+                app:cornerRadius="18dp"
+                android:paddingHorizontal="16dp"
+                app:icon="@drawable/ic_add"
+                app:iconSize="16dp"
+                app:iconTint="@android:color/white"/>
+
+        </LinearLayout>
+
         <!-- Weekly Grid -->
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/recyclerViewWeekly"

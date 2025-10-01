@@ -38,8 +38,11 @@ class WeeklyPlannerFragment : Fragment(R.layout.fragment_weekly_planner) {
         recyclerView = view.findViewById(R.id.recyclerViewWeekly)
         emptyStateLayout = view.findViewById(R.id.emptyStateLayout)
         
-        // Set up empty state button
+        // Set up add buttons
         view.findViewById<View>(R.id.btnAddFirstSlot)?.setOnClickListener {
+            showAddEditDialog()
+        }
+        view.findViewById<View>(R.id.btnAddSlot)?.setOnClickListener {
             showAddEditDialog()
         }
     }

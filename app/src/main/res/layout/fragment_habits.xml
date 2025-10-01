@@ -81,11 +81,11 @@
                         android:foreground="?android:attr/selectableItemBackground">
 
                         <ImageView
-                            android:id="@+id/ivSettings"
+                            android:id="@+id/ivReminders"
                             android:layout_width="24dp"
                             android:layout_height="24dp"
                             android:layout_gravity="center"
-                            android:src="@drawable/ic_settings"
+                            android:src="@drawable/remind_01"
                             app:tint="#FFFFFF"/>
 
                     </androidx.cardview.widget.CardView>

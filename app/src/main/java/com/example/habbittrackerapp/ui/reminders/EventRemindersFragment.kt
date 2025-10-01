@@ -45,8 +45,11 @@ class EventRemindersFragment : Fragment(R.layout.fragment_event_reminders) {
         recyclerView = view.findViewById(R.id.recyclerViewEvents)
         emptyStateLayout = view.findViewById(R.id.emptyStateLayout)
         
-        // Set up empty state button
+        // Set up add buttons
         view.findViewById<View>(R.id.btnAddFirstEvent)?.setOnClickListener {
+            showAddEditDialog()
+        }
+        view.findViewById<View>(R.id.btnAddEvent)?.setOnClickListener {
             showAddEditDialog()
         }
     }
