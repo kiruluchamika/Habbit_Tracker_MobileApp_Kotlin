@@ -11,6 +11,8 @@ import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import com.example.habbittrackerapp.auth.AuthManager
+import com.example.habbittrackerapp.notifications.NotificationHelper
+import com.example.habbittrackerapp.notifications.NotificationPermissionManager
 import com.example.habbittrackerapp.ui.habits.HabitsFragment
 import com.example.habbittrackerapp.ui.hydration.ModernHydrationFragment
 import com.example.habbittrackerapp.ui.mood.ModernMoodFragment
@@ -26,6 +28,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var bottomNav: BottomNavigationView
     private lateinit var fabAdd: FloatingActionButton
     private lateinit var auth: AuthManager
+    private lateinit var notificationPermissionManager: NotificationPermissionManager
+    private lateinit var notificationHelper: NotificationHelper
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -43,6 +47,13 @@ class MainActivity : AppCompatActivity() {
 
         bottomNav = findViewById(R.id.bottomNav)
         fabAdd = findViewById(R.id.fabAdd)
+        
+        // Initialize notification components
+        notificationPermissionManager = NotificationPermissionManager(this)
+        notificationHelper = NotificationHelper(this)
+
+        // Check for notification permissions on first launch
+        checkNotificationPermissions()
 
         // Default tab
         if (savedInstanceState == null) load(HabitsFragment())
@@ -112,4 +123,69 @@ class MainActivity : AppCompatActivity() {
 
     private fun currentFragment(): Fragment? =
         supportFragmentManager.findFragmentById(R.id.navHost)
+    
+    private fun checkNotificationPermissions() {
+        // Check if this is the first launch and permissions are needed
+        if (notificationPermissionManager.isFirstLaunch() && 
+            !notificationPermissionManager.hasNotificationPermission()) {
+            
+            // Show permission explanation dialog
+            notificationPermissionManager.showPermissionExplanationDialog(
+                this,
+                onAllow = {
+                    notificationPermissionManager.requestNotificationPermission(this)
+                },
+                onDecline = {
+                    notificationPermissionManager.setFirstLaunchComplete()
+                    // Still show a brief message about missing notifications
+                    showNotificationDeclinedMessage()
+                }
+            )
+        } else if (notificationPermissionManager.isFirstLaunch()) {
+            // Mark first launch as complete even if permissions already granted
+            notificationPermissionManager.setFirstLaunchComplete()
+            
+            // Send a welcome test notification if permissions are available
+            if (notificationPermissionManager.hasNotificationPermission()) {
+                android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                    notificationHelper.sendTestNotification()
+                }, 2000) // 2 second delay for better UX
+            }
+        }
+    }
+    
+    private fun showNotificationDeclinedMessage() {
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle("📱 Notifications Disabled")
+            .setMessage("You can enable notifications anytime in Settings to get reminders for hydration, habits, and events.")
+            .setPositiveButton("Got it") { _, _ -> }
+            .show()
+    }
+    
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        
+        when (requestCode) {
+            NotificationPermissionManager.PERMISSION_REQUEST_CODE -> {
+                notificationPermissionManager.setFirstLaunchComplete()
+                
+                if (grantResults.isNotEmpty() && 
+                    grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                    
+                    // Permission granted - send welcome notification
+                    android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                        notificationHelper.sendTestNotification()
+                    }, 1000)
+                    
+                } else {
+                    // Permission denied
+                    showNotificationDeclinedMessage()
+                }
+            }
+        }
+    }
 }
