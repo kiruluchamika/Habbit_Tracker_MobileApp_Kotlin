@@ -2,6 +2,7 @@ package com.example.habbittrackerapp.ui.settings
 
 import android.app.AlertDialog
 import android.app.TimePickerDialog
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
@@ -316,8 +317,49 @@ class ModernSettingsFragment : Fragment(R.layout.fragment_settings_modern) {
         
         hydrationStore.saveSettings(hydrationSettings)
         
+        // Reschedule notifications with new settings
+        if (currentSettings.hydrationRemindersEnabled) {
+            com.example.habbittrackerapp.hydration.HydrationReminderWorker.scheduleReminders(requireContext())
+            
+            // Show test notification for immediate feedback
+            if (currentSettings.reminderInterval <= 5) { // For short intervals, show test notification
+                sendTestNotification()
+            }
+        } else {
+            com.example.habbittrackerapp.hydration.HydrationReminderWorker.cancelReminders(requireContext())
+        }
+        
         // Show feedback to user
-        Toast.makeText(requireContext(), "Settings saved successfully! ✓", Toast.LENGTH_SHORT).show()
+        val message = if (currentSettings.hydrationRemindersEnabled) {
+            "Settings saved! Notifications scheduled every ${currentSettings.reminderInterval} minutes ✓"
+        } else {
+            "Settings saved! Notifications disabled ✓"
+        }
+        Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show()
+    }
+    
+    private fun sendTestNotification() {
+        val notificationManager = requireContext().getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+        
+        // Create notification channel for testing
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+            val channel = android.app.NotificationChannel(
+                "test_notifications",
+                "Test Notifications",
+                android.app.NotificationManager.IMPORTANCE_DEFAULT
+            )
+            notificationManager.createNotificationChannel(channel)
+        }
+        
+        val notification = androidx.core.app.NotificationCompat.Builder(requireContext(), "test_notifications")
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle("💧 Hydration Reminder Test")
+            .setContentText("Your notifications are working! Next reminder in ${currentSettings.reminderInterval} minutes.")
+            .setPriority(androidx.core.app.NotificationCompat.PRIORITY_DEFAULT)
+            .setAutoCancel(true)
+            .build()
+        
+        notificationManager.notify(9999, notification)
     }
     
     private fun parseTimeToHour(timeString: String): Int {

@@ -30,6 +30,7 @@ class ModernMoodFragment : Fragment(R.layout.fragment_mood_modern) {
     private lateinit var auth: AuthManager
 
     // Views
+    private lateinit var tvWelcome: TextView
     private lateinit var tvUserName: TextView
     private lateinit var tvCurrentDate: TextView
     private lateinit var layoutTodayMood: LinearLayout
@@ -70,7 +71,14 @@ class ModernMoodFragment : Fragment(R.layout.fragment_mood_modern) {
         updateUI()
     }
 
+    override fun onResume() {
+        super.onResume()
+        // Refresh user greeting when returning to the page
+        updateUserGreeting()
+    }
+
     private fun initializeViews(view: View) {
+        tvWelcome = view.findViewById(R.id.tvWelcome)
         tvUserName = view.findViewById(R.id.tvUserName)
         tvCurrentDate = view.findViewById(R.id.tvCurrentDate)
         layoutTodayMood = view.findViewById(R.id.layoutTodayMood)
@@ -100,10 +108,19 @@ class ModernMoodFragment : Fragment(R.layout.fragment_mood_modern) {
         auth = AuthManager(requireContext())
         settings = store.loadSettings()
         
-        // Set user name
+        // Set personalized greeting and name
         val userName = auth.name() ?: "User"
         val firstName = userName.split(" ").firstOrNull() ?: userName
-        tvUserName.text = firstName
+        
+        // Update welcome message with personalized greeting
+        updateUserGreeting()
+    }
+    
+    private fun updateUserGreeting() {
+        val userName = auth.name() ?: "User"
+        val firstName = userName.split(" ").firstOrNull() ?: userName
+        tvWelcome.text = "Hello, $firstName!"
+        tvUserName.text = "How are you feeling today?"
     }
 
     private fun setupRecyclerView() {
