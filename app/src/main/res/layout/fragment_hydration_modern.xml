@@ -66,9 +66,9 @@
                         android:id="@+id/btnSettings"
                         android:layout_width="48dp"
                         android:layout_height="48dp"
-                        android:src="@drawable/ic_settings"
+                        android:src="@drawable/ic_droplet_simple"
                         android:background="?attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="Settings"
+                        android:contentDescription="Hydration Settings"
                         app:tint="@android:color/white"/>
 
                 </LinearLayout>
