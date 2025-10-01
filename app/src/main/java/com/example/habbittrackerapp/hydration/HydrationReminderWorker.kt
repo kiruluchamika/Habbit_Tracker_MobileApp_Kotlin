@@ -12,6 +12,7 @@ import com.example.habbittrackerapp.MainActivity
 import com.example.habbittrackerapp.R
 import com.example.habbittrackerapp.data.HydrationStore
 import com.example.habbittrackerapp.data.HydrationSettings
+import com.example.habbittrackerapp.notifications.NotificationHelper
 import java.util.*
 import java.util.concurrent.TimeUnit
 
@@ -140,7 +141,11 @@ class HydrationReminderWorker(
             
             // Check if we should send notification based on time
             if (shouldSendNotification(settings)) {
-                sendHydrationReminder()
+                val currentAmount = store.getTodayTotal()
+                val currentGlasses = (currentAmount / settings.cupSize)
+                val goalGlasses = (settings.dailyGoal / settings.cupSize)
+                val notificationHelper = NotificationHelper(applicationContext)
+                notificationHelper.sendHydrationReminder(currentGlasses, goalGlasses)
             }
             
             // If this is a short interval reminder, schedule the next one
