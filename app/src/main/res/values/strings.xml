@@ -8,24 +8,4 @@
     <string name="toggle">toggle</string>
 <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>
-
-    <!-- String Arrays for Reminders -->
-    <string-array name="days_of_week">
-        <item>Monday</item>
-        <item>Tuesday</item>
-        <item>Wednesday</item>
-        <item>Thursday</item>
-        <item>Friday</item>
-        <item>Saturday</item>
-        <item>Sunday</item>
-    </string-array>
-
-    <string-array name="slot_categories">
-        <item>Work</item>
-        <item>Study</item>
-        <item>Health</item>
-        <item>Personal</item>
-        <item>Social</item>
-        <item>Other</item>
-    </string-array>
 </resources>

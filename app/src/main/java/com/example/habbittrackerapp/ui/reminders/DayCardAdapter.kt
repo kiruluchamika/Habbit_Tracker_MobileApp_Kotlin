@@ -33,10 +33,15 @@ class DayCardAdapter(
 
     fun createDayCardView(parent: ViewGroup): View {
         val view = LayoutInflater.from(parent.context)
-            .inflate(R.layout.item_day_card_simple, parent, false)
+            .inflate(R.layout.item_day_card_modern, parent, false)
         
         dayCardView = view
         setupDayCard(view)
+        
+        // Add entrance animation
+        val animation = android.view.animation.AnimationUtils.loadAnimation(parent.context, R.anim.card_enter_animation)
+        view.startAnimation(animation)
+        
         return view
     }
 
@@ -93,7 +98,7 @@ class DayCardAdapter(
 
     private fun createSlotView(parent: ViewGroup, slot: WeeklyPlannerSlot): View {
         val view = LayoutInflater.from(parent.context)
-            .inflate(R.layout.item_slot_detail_simple, parent, false)
+            .inflate(R.layout.item_slot_detail_modern, parent, false)
         
         val tvEmoji = view.findViewById<TextView>(R.id.tvEmoji)
         val tvTitle = view.findViewById<TextView>(R.id.tvTitle)
@@ -121,9 +126,22 @@ class DayCardAdapter(
         val categoryColor = getCategoryColor(slot.category, parent.context)
         categoryIndicator.setBackgroundColor(categoryColor)
 
-        // Click listeners
-        view.setOnClickListener { onSlotClick(slot) }
-        btnOptions.setOnClickListener { onSlotOptions(slot) }
+        // Click listeners with animation
+        view.setOnClickListener { 
+            val animation = android.view.animation.AnimationUtils.loadAnimation(view.context, R.anim.card_press_animation)
+            view.startAnimation(animation)
+            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ onSlotClick(slot) }, 150)
+        }
+        
+        btnOptions.setOnClickListener { 
+            val animation = android.view.animation.AnimationUtils.loadAnimation(btnOptions.context, R.anim.card_press_animation)
+            btnOptions.startAnimation(animation)
+            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ onSlotOptions(slot) }, 150)
+        }
+
+        // Add entrance animation for new slots
+        val animation = android.view.animation.AnimationUtils.loadAnimation(parent.context, R.anim.card_enter_animation)
+        view.startAnimation(animation)
 
         return view
     }

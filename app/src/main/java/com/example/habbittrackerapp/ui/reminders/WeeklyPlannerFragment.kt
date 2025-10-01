@@ -2,6 +2,8 @@ package com.example.habbittrackerapp.ui.reminders
 
 import android.app.TimePickerDialog
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
@@ -215,7 +217,7 @@ class WeeklyPlannerFragment : Fragment(R.layout.fragment_weekly_planner_cards) {
             return
         }
 
-        android.util.Log.d("WeeklyPlanner", "Saving slot: $title, day: $dayOfWeek, time: $startTime-$endTime")
+        android.util.Log.d("WeeklyPlanner", "Saving slot: $title, day: $dayOfWeek (${dayNames[dayOfWeek - 1]}), time: $startTime-$endTime")
 
         val slot = existing?.copy(
             title = title,
