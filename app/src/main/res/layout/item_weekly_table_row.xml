@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res/auto"
+    android:layout_width="match_parent"
+    android:layout_height="60dp"
+    android:orientation="horizontal"
+    android:background="@drawable/bg_table_row">
+
+    <!-- Time Column -->
+    <TextView
+        android:id="@+id/tvTimeSlot"
+        android:layout_width="80dp"
+        android:layout_height="match_parent"
+        android:text="09:00"
+        android:textSize="11sp"
+        android:textStyle="bold"
+        android:textColor="?attr/colorOnSurfaceVariant"
+        android:gravity="center"
+        android:background="@drawable/bg_time_column"
+        android:fontFamily="sans-serif-medium"/>
+
+    <!-- Monday -->
+    <FrameLayout
+        android:id="@+id/slotMon"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:background="@drawable/bg_table_cell"
+        android:layout_marginStart="1dp">
+        
+        <TextView
+            android:id="@+id/tvMonday"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:textSize="8sp"
+            android:textColor="?attr/colorOnSurface"
+            android:gravity="center"
+            android:maxLines="2"
+            android:ellipsize="end"
+            android:padding="2dp"/>
+    </FrameLayout>
+
+    <!-- Tuesday -->
+    <FrameLayout
+        android:id="@+id/slotTue"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:background="@drawable/bg_table_cell"
+        android:layout_marginStart="1dp">
+        
+        <TextView
+            android:id="@+id/tvTuesday"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:textSize="8sp"
+            android:textColor="?attr/colorOnSurface"
+            android:gravity="center"
+            android:maxLines="2"
+            android:ellipsize="end"
+            android:padding="2dp"/>
+    </FrameLayout>
+
+    <!-- Wednesday -->
+    <FrameLayout
+        android:id="@+id/slotWed"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:background="@drawable/bg_table_cell"
+        android:layout_marginStart="1dp">
+        
+        <TextView
+            android:id="@+id/tvWednesday"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:textSize="8sp"
+            android:textColor="?attr/colorOnSurface"
+            android:gravity="center"
+            android:maxLines="2"
+            android:ellipsize="end"
+            android:padding="2dp"/>
+    </FrameLayout>
+
+    <!-- Thursday -->
+    <FrameLayout
+        android:id="@+id/slotThu"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:background="@drawable/bg_table_cell"
+        android:layout_marginStart="1dp">
+        
+        <TextView
+            android:id="@+id/tvThursday"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:textSize="8sp"
+            android:textColor="?attr/colorOnSurface"
+            android:gravity="center"
+            android:maxLines="2"
+            android:ellipsize="end"
+            android:padding="2dp"/>
+    </FrameLayout>
+
+    <!-- Friday -->
+    <FrameLayout
+        android:id="@+id/slotFri"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:background="@drawable/bg_table_cell"
+        android:layout_marginStart="1dp">
+        
+        <TextView
+            android:id="@+id/tvFriday"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:textSize="8sp"
+            android:textColor="?attr/colorOnSurface"
+            android:gravity="center"
+            android:maxLines="2"
+            android:ellipsize="end"
+            android:padding="2dp"/>
+    </FrameLayout>
+
+    <!-- Saturday -->
+    <FrameLayout
+        android:id="@+id/slotSat"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:background="@drawable/bg_table_cell"
+        android:layout_marginStart="1dp">
+        
+        <TextView
+            android:id="@+id/tvSaturday"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:textSize="8sp"
+            android:textColor="?attr/colorOnSurface"
+            android:gravity="center"
+            android:maxLines="2"
+            android:ellipsize="end"
+            android:padding="2dp"/>
+    </FrameLayout>
+
+    <!-- Sunday -->
+    <FrameLayout
+        android:id="@+id/slotSun"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:background="@drawable/bg_table_cell"
+        android:layout_marginStart="1dp">
+        
+        <TextView
+            android:id="@+id/tvSunday"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:textSize="8sp"
+            android:textColor="?attr/colorOnSurface"
+            android:gravity="center"
+            android:maxLines="2"
+            android:ellipsize="end"
+            android:padding="2dp"/>
+    </FrameLayout>
+
+</LinearLayout>

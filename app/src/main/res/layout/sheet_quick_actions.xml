@@ -2,62 +2,185 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:orientation="vertical"
-    android:padding="16dp"
+    android:padding="24dp"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content">
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_modern_bottom_sheet">
 
     <TextView
-        android:text="Quick actions"
+        android:text="✨ Quick Actions"
         android:textStyle="bold"
-        android:textSize="16sp"
-        android:layout_marginBottom="8dp"
+        android:textSize="20sp"
+        android:textColor="?attr/colorOnSurface"
+        android:layout_marginBottom="24dp"
         android:layout_width="wrap_content"
-        android:layout_height="wrap_content" />
+        android:layout_height="wrap_content"
+        android:fontFamily="sans-serif-medium" />
 
+    <!-- Grid Layout for Actions -->
     <LinearLayout
-        android:id="@+id/actionAddHabit"
         android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:gravity="center_vertical"
-        android:paddingHorizontal="8dp">
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:weightSum="2">
 
-        <ImageView
-            android:src="@drawable/ic_home"
-            android:layout_width="20dp"
-            android:layout_height="20dp"
-            app:tint="@color/dc_primary" />
+        <!-- First Column -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:layout_marginEnd="8dp">
 
-        <TextView
-            android:text="Add habit"
-            android:layout_marginStart="12dp"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content" />
-    </LinearLayout>
+            <!-- Add Habit Card -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/actionAddHabit"
+                android:layout_width="match_parent"
+                android:layout_height="100dp"
+                android:layout_marginBottom="12dp"
+                app:cardCornerRadius="20dp"
+                app:cardElevation="4dp"
+                app:cardBackgroundColor="#E3F2FD">
 
-    <LinearLayout
-        android:id="@+id/actionLogMood"
-        android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:gravity="center_vertical"
-        android:paddingHorizontal="8dp">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:orientation="vertical"
+                    android:gravity="center"
+                    android:padding="12dp">
 
-        <ImageView
-            android:src="@drawable/ic_mood"
-            android:layout_width="20dp"
-            android:layout_height="20dp"
-            app:tint="@color/dc_primary" />
-        <TextView android:text="Log mood" android:layout_marginStart="12dp"
-            android:layout_width="wrap_content" android:layout_height="wrap_content"/>
-    </LinearLayout>
+                    <ImageView
+                        android:src="@drawable/ic_home"
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        app:tint="#1976D2" />
 
-    <LinearLayout android:id="@+id/actionAdd250"
-        android:layout_width="match_parent" android:layout_height="48dp"
-        android:gravity="center_vertical" android:paddingHorizontal="8dp">
-        <ImageView android:src="@drawable/ic_water"
-            android:layout_width="20dp"
-            android:layout_height="20dp"
-            app:tint="@color/dc_primary" />
-        <TextView android:text="Add 250 ml" android:layout_marginStart="12dp"
-            android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+                    <TextView
+                        android:text="Add Habit"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        android:textColor="#1976D2"
+                        android:layout_marginTop="8dp"
+                        android:fontFamily="sans-serif-medium"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Log Mood Card -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/actionLogMood"
+                android:layout_width="match_parent"
+                android:layout_height="100dp"
+                app:cardCornerRadius="20dp"
+                app:cardElevation="4dp"
+                app:cardBackgroundColor="#FFF3E0">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:orientation="vertical"
+                    android:gravity="center"
+                    android:padding="12dp">
+
+                    <ImageView
+                        android:src="@drawable/ic_mood"
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        app:tint="#F57C00" />
+
+                    <TextView
+                        android:text="Log Mood"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        android:textColor="#F57C00"
+                        android:layout_marginTop="8dp"
+                        android:fontFamily="sans-serif-medium"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+        </LinearLayout>
+
+        <!-- Second Column -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:layout_marginStart="8dp">
+
+            <!-- Add Water Card -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/actionAdd250"
+                android:layout_width="match_parent"
+                android:layout_height="100dp"
+                android:layout_marginBottom="12dp"
+                app:cardCornerRadius="20dp"
+                app:cardElevation="4dp"
+                app:cardBackgroundColor="#E8F5E8">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:orientation="vertical"
+                    android:gravity="center"
+                    android:padding="12dp">
+
+                    <ImageView
+                        android:src="@drawable/ic_water"
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        app:tint="#388E3C" />
+
+                    <TextView
+                        android:text="Add 250ml"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        android:textColor="#388E3C"
+                        android:layout_marginTop="8dp"
+                        android:fontFamily="sans-serif-medium"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Reminders Card -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/actionReminders"
+                android:layout_width="match_parent"
+                android:layout_height="100dp"
+                app:cardCornerRadius="20dp"
+                app:cardElevation="4dp"
+                app:cardBackgroundColor="#FCE4EC">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:orientation="vertical"
+                    android:gravity="center"
+                    android:padding="12dp">
+
+                    <ImageView
+                        android:src="@drawable/ic_reminder"
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        app:tint="#C2185B" />
+
+                    <TextView
+                        android:text="Reminders"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        android:textColor="#C2185B"
+                        android:layout_marginTop="8dp"
+                        android:fontFamily="sans-serif-medium"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+        </LinearLayout>
+
     </LinearLayout>
 </LinearLayout>

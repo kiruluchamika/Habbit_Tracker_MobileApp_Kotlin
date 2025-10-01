@@ -14,6 +14,7 @@ import com.example.habbittrackerapp.auth.AuthManager
 import com.example.habbittrackerapp.ui.habits.HabitsFragment
 import com.example.habbittrackerapp.ui.hydration.ModernHydrationFragment
 import com.example.habbittrackerapp.ui.mood.ModernMoodFragment
+import com.example.habbittrackerapp.ui.reminders.RemindersFragment
 import com.example.habbittrackerapp.ui.settings.ModernSettingsFragment
 import com.google.android.material.bottomappbar.BottomAppBar
 import com.google.android.material.bottomnavigation.BottomNavigationView
@@ -84,6 +85,10 @@ class MainActivity : AppCompatActivity() {
             .commit()
     }
 
+    private fun navigateToReminders() {
+        load(RemindersFragment())
+    }
+
     private fun showQuickActions() {
         val dialog = BottomSheetDialog(this)
         val v = layoutInflater.inflate(R.layout.sheet_quick_actions, null)
@@ -96,6 +101,10 @@ class MainActivity : AppCompatActivity() {
         }
         v.findViewById<View>(R.id.actionAdd250).setOnClickListener {
             dialog.dismiss(); (currentFragment() as? ModernHydrationFragment)?.addWater(250)
+        }
+        v.findViewById<View>(R.id.actionReminders).setOnClickListener {
+            dialog.dismiss()
+            navigateToReminders()
         }
         dialog.setContentView(v)
         dialog.show()

@@ -39,4 +39,9 @@
     <color name="modern_success">#10B981</color>
     <color name="modern_success_bg">#ECFDF5</color>
     <color name="modern_success_light">#D1FAE5</color>
+    
+    <!-- Additional colors for day cards -->
+    <color name="gray_600">#6B7280</color>
+    <color name="purple_500">#9C27B0</color>
+    <color name="teal_200">#80CBC4</color>
 </resources>
