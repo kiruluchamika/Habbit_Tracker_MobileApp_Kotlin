@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:layout_margin="8dp"
+    android:padding="0dp"
+    android:background="@color/white"
+    android:elevation="4dp">
+
+    <!-- Day Header -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:padding="16dp"
+        android:background="@drawable/day_card_header_bg"
+        android:layout_marginBottom="0dp">
+
+        <TextView
+            android:id="@+id/tvDayName"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:text="Monday"
+            android:textColor="@color/white"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvSlotCount"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="3 slots"
+            android:textColor="@color/white"
+            android:textSize="12sp"
+            android:alpha="0.8"
+            android:layout_marginEnd="8dp" />
+
+        <ImageView
+            android:id="@+id/btnAddDaySlot"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:src="@drawable/ic_add"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:padding="2dp"
+            android:tint="@color/white"
+            android:clickable="true"
+            android:focusable="true" />
+
+    </LinearLayout>
+
+    <!-- Slots Container -->
+    <LinearLayout
+        android:id="@+id/containerSlots"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:background="@color/white"
+        android:padding="8dp"
+        android:minHeight="60dp" />
+
+    <!-- Empty State for Day -->
+    <LinearLayout
+        android:id="@+id/emptyDayState"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:padding="20dp"
+        android:background="@color/white"
+        android:visibility="visible">
+
+        <ImageView
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:src="@drawable/ic_add"
+            android:alpha="0.3"
+            android:tint="@color/purple_500"
+            android:layout_marginBottom="8dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="No plans for this day"
+            android:textColor="@color/purple_500"
+            android:textSize="14sp"
+            android:alpha="0.6"
+            android:layout_marginBottom="8dp" />
+
+        <Button
+            android:id="@+id/btnAddFirstDaySlot"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:text="Add Plan"
+            android:textColor="@color/white"
+            android:textSize="12sp"
+            android:background="@drawable/category_tag_bg"
+            android:minWidth="0dp"
+            android:paddingHorizontal="16dp" />
+
+    </LinearLayout>
+
+</LinearLayout>

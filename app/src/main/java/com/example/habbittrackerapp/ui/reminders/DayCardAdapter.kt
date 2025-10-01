@@ -1,0 +1,132 @@
+package com.example.habbittrackerapp.ui.reminders
+
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.recyclerview.widget.RecyclerView
+import com.example.habbittrackerapp.R
+import com.example.habbittrackerapp.data.WeeklyPlannerSlot
+
+class DayCardAdapter(
+    private val dayOfWeek: Int,
+    private val dayName: String,
+    private val onAddSlot: (Int) -> Unit,
+    private val onSlotClick: (WeeklyPlannerSlot) -> Unit,
+    private val onSlotOptions: (WeeklyPlannerSlot) -> Unit
+) {
+
+    private var slots: List<WeeklyPlannerSlot> = emptyList()
+
+    fun updateSlots(newSlots: List<WeeklyPlannerSlot>) {
+        slots = newSlots.filter { it.dayOfWeek == dayOfWeek }
+            .sortedBy { it.startTime }
+    }
+
+    fun createDayCardView(parent: ViewGroup): View {
+        val view = LayoutInflater.from(parent.context)
+            .inflate(R.layout.item_day_card_simple, parent, false)
+        
+        setupDayCard(view)
+        return view
+    }
+
+    private fun setupDayCard(view: View) {
+        val tvDayName = view.findViewById<TextView>(R.id.tvDayName)
+        val tvSlotCount = view.findViewById<TextView>(R.id.tvSlotCount)
+        val btnAddDaySlot = view.findViewById<ImageView>(R.id.btnAddDaySlot)
+        val btnAddFirstDaySlot = view.findViewById<View>(R.id.btnAddFirstDaySlot)
+        val containerSlots = view.findViewById<LinearLayout>(R.id.containerSlots)
+        val emptyDayState = view.findViewById<LinearLayout>(R.id.emptyDayState)
+
+        // Set day name
+        tvDayName.text = dayName
+
+        // Add click listeners
+        btnAddDaySlot.setOnClickListener { onAddSlot(dayOfWeek) }
+        btnAddFirstDaySlot.setOnClickListener { onAddSlot(dayOfWeek) }
+
+        // Update slots display
+        updateSlotsDisplay(containerSlots, emptyDayState, tvSlotCount)
+    }
+
+    private fun updateSlotsDisplay(
+        containerSlots: LinearLayout, 
+        emptyDayState: LinearLayout, 
+        tvSlotCount: TextView
+    ) {
+        containerSlots.removeAllViews()
+        
+        if (slots.isEmpty()) {
+            emptyDayState.visibility = View.VISIBLE
+            containerSlots.visibility = View.GONE
+            tvSlotCount.text = "No slots"
+        } else {
+            emptyDayState.visibility = View.GONE
+            containerSlots.visibility = View.VISIBLE
+            tvSlotCount.text = "${slots.size} slot${if (slots.size != 1) "s" else ""}"
+            
+            // Add slot items
+            slots.forEach { slot ->
+                val slotView = createSlotView(containerSlots, slot)
+                containerSlots.addView(slotView)
+            }
+        }
+    }
+
+    private fun createSlotView(parent: ViewGroup, slot: WeeklyPlannerSlot): View {
+        val view = LayoutInflater.from(parent.context)
+            .inflate(R.layout.item_slot_detail_simple, parent, false)
+        
+        val tvEmoji = view.findViewById<TextView>(R.id.tvEmoji)
+        val tvTitle = view.findViewById<TextView>(R.id.tvTitle)
+        val tvDescription = view.findViewById<TextView>(R.id.tvDescription)
+        val tvTime = view.findViewById<TextView>(R.id.tvTime)
+        val tvCategory = view.findViewById<TextView>(R.id.tvCategory)
+        val categoryIndicator = view.findViewById<View>(R.id.categoryIndicator)
+        val btnOptions = view.findViewById<ImageView>(R.id.btnOptions)
+
+        // Set slot data
+        tvEmoji.text = slot.emoji
+        tvTitle.text = slot.title
+        tvTime.text = "${slot.startTime}-${slot.endTime}"
+        tvCategory.text = slot.category.displayName
+        
+        // Show description if available
+        if (slot.description.isNotBlank()) {
+            tvDescription.text = slot.description
+            tvDescription.visibility = View.VISIBLE
+        } else {
+            tvDescription.visibility = View.GONE
+        }
+
+        // Set category colors
+        val categoryColor = getCategoryColor(slot.category, parent.context)
+        categoryIndicator.setBackgroundColor(categoryColor)
+
+        // Click listeners
+        view.setOnClickListener { onSlotClick(slot) }
+        btnOptions.setOnClickListener { onSlotOptions(slot) }
+
+        return view
+    }
+
+    private fun getCategoryColor(category: com.example.habbittrackerapp.data.SlotCategory, context: android.content.Context): Int {
+        return when (category) {
+            com.example.habbittrackerapp.data.SlotCategory.WORK -> 
+                androidx.core.content.ContextCompat.getColor(context, android.R.color.holo_blue_bright)
+            com.example.habbittrackerapp.data.SlotCategory.STUDY -> 
+                androidx.core.content.ContextCompat.getColor(context, android.R.color.holo_green_light)
+            com.example.habbittrackerapp.data.SlotCategory.HEALTH -> 
+                androidx.core.content.ContextCompat.getColor(context, android.R.color.holo_orange_light)
+            com.example.habbittrackerapp.data.SlotCategory.PERSONAL -> 
+                androidx.core.content.ContextCompat.getColor(context, android.R.color.holo_purple)
+            com.example.habbittrackerapp.data.SlotCategory.SOCIAL -> 
+                androidx.core.content.ContextCompat.getColor(context, android.R.color.holo_red_light)
+            com.example.habbittrackerapp.data.SlotCategory.OTHER -> 
+                androidx.core.content.ContextCompat.getColor(context, android.R.color.darker_gray)
+        }
+    }
+}

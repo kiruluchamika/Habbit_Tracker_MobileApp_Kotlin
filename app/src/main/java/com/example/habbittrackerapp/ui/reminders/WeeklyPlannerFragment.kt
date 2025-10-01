@@ -17,25 +17,26 @@ import com.example.habbittrackerapp.data.WeeklyPlannerSlot
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 
-class WeeklyPlannerFragment : Fragment(R.layout.fragment_weekly_planner) {
+class WeeklyPlannerFragment : Fragment(R.layout.fragment_weekly_planner_cards) {
 
     private lateinit var store: ReminderStore
-    private lateinit var recyclerView: RecyclerView
-    private lateinit var adapter: WeeklyPlannerAdapter
+    private lateinit var containerDayCards: LinearLayout
     private lateinit var emptyStateLayout: LinearLayout
+    private val dayCardAdapters = mutableMapOf<Int, DayCardAdapter>()
+    private val dayNames = listOf("Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday")
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         
         store = ReminderStore(requireContext())
         initViews(view)
-        setupRecyclerView()
+        setupDayCards()
         setupListeners()
         loadSlots()
     }
 
     private fun initViews(view: View) {
-        recyclerView = view.findViewById(R.id.recyclerViewWeekly)
+        containerDayCards = view.findViewById(R.id.containerDayCards)
         emptyStateLayout = view.findViewById(R.id.emptyStateLayout)
         
         // Set up add buttons
@@ -47,14 +48,23 @@ class WeeklyPlannerFragment : Fragment(R.layout.fragment_weekly_planner) {
         }
     }
 
-    private fun setupRecyclerView() {
-        adapter = WeeklyPlannerAdapter(
-            onSlotClick = { slot -> showAddEditDialog(slot) },
-            onDeleteClick = { slot -> deleteSlot(slot) },
-            onAddClick = { dayOfWeek, timeSlot -> showAddEditDialog(null, dayOfWeek, timeSlot) }
-        )
-        recyclerView.adapter = adapter
-        recyclerView.layoutManager = GridLayoutManager(requireContext(), 8) // 7 days + 1 time column
+    private fun setupDayCards() {
+        // Create day cards for each day of the week (1-7, Sunday=1)
+        for (dayOfWeek in 1..7) {
+            val dayName = dayNames[dayOfWeek - 1]
+            val adapter = DayCardAdapter(
+                dayOfWeek = dayOfWeek,
+                dayName = dayName,
+                onAddSlot = { day -> showAddEditDialog(null, day, "09:00") },
+                onSlotClick = { slot -> showAddEditDialog(slot) },
+                onSlotOptions = { slot -> showSlotOptionsMenu(slot) }
+            )
+            dayCardAdapters[dayOfWeek] = adapter
+            
+            // Create and add the day card view
+            val dayCardView = adapter.createDayCardView(containerDayCards)
+            containerDayCards.addView(dayCardView)
+        }
     }
 
     private fun setupListeners() {
@@ -63,18 +73,32 @@ class WeeklyPlannerFragment : Fragment(R.layout.fragment_weekly_planner) {
 
     private fun loadSlots() {
         val slots = store.getWeeklySlots()
-        adapter.updateSlots(slots)
+        dayCardAdapters.forEach { (dayOfWeek, adapter) ->
+            adapter.updateSlots(slots)
+        }
         updateEmptyState(slots.isEmpty())
     }
 
     private fun updateEmptyState(isEmpty: Boolean) {
         if (isEmpty) {
-            recyclerView.visibility = View.GONE
+            containerDayCards.visibility = View.GONE
             emptyStateLayout.visibility = View.VISIBLE
         } else {
-            recyclerView.visibility = View.VISIBLE
+            containerDayCards.visibility = View.VISIBLE
             emptyStateLayout.visibility = View.GONE
         }
+    }
+
+    private fun showSlotOptionsMenu(slot: WeeklyPlannerSlot) {
+        androidx.appcompat.app.AlertDialog.Builder(requireContext())
+            .setTitle(slot.title)
+            .setItems(arrayOf("✏️ Edit", "🗑️ Delete")) { _, which ->
+                when (which) {
+                    0 -> showAddEditDialog(slot)
+                    1 -> deleteSlot(slot)
+                }
+            }
+            .show()
     }
 
     private fun showAddEditDialog(existingSlot: WeeklyPlannerSlot? = null, dayOfWeek: Int = 1, timeSlot: String = "09:00") {
