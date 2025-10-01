@@ -15,6 +15,7 @@ import com.example.habbittrackerapp.R
 import com.example.habbittrackerapp.data.Habit
 import com.example.habbittrackerapp.data.Prefs
 import com.example.habbittrackerapp.auth.AuthManager
+import com.example.habbittrackerapp.ui.reminders.RemindersFragment
 import com.google.android.material.snackbar.Snackbar
 import java.text.SimpleDateFormat
 import java.util.*
@@ -41,6 +42,7 @@ class HabitsFragment : Fragment(R.layout.fragment_habits) {
     private lateinit var btnMarkAll: Button
     private lateinit var btnResetAll: Button
     private lateinit var fabAddHabit: View
+    private lateinit var ivReminders: ImageView
 
     private val items = mutableListOf<Habit>()
     private lateinit var touchHelper: ItemTouchHelper
@@ -66,6 +68,7 @@ class HabitsFragment : Fragment(R.layout.fragment_habits) {
         btnMarkAll = view.findViewById(R.id.btnMarkAll)
         btnResetAll = view.findViewById(R.id.btnResetAll)
         fabAddHabit = view.findViewById(R.id.fabAddHabit)
+        ivReminders = view.findViewById(R.id.ivReminders)
 
         rv.layoutManager = LinearLayoutManager(requireContext())
         adapter = HabitsAdapter(
@@ -81,6 +84,7 @@ class HabitsFragment : Fragment(R.layout.fragment_habits) {
 
         btnAddEmpty.setOnClickListener { openAddHabitDialog() }
         fabAddHabit.setOnClickListener { openAddHabitDialog() }
+        ivReminders.setOnClickListener { navigateToReminders() }
 
         setTodayLabel()
         loadAndRollOverIfNeeded()
@@ -528,5 +532,12 @@ class HabitsFragment : Fragment(R.layout.fragment_habits) {
         }
         touchHelper = ItemTouchHelper(callback)
         touchHelper.attachToRecyclerView(rv)
+    }
+
+    private fun navigateToReminders() {
+        parentFragmentManager.beginTransaction()
+            .setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out)
+            .replace(R.id.navHost, RemindersFragment())
+            .commit()
     }
 }
