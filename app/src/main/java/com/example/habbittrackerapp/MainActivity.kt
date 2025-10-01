@@ -83,13 +83,6 @@ class MainActivity : AppCompatActivity() {
             .setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out)
             .replace(R.id.navHost, f)
             .commit()
-            
-        // Hide main FAB for RemindersFragment since it has its own FAB
-        if (f is RemindersFragment) {
-            fabAdd.hide()
-        } else {
-            fabAdd.show()
-        }
     }
 
     private fun navigateToReminders() {

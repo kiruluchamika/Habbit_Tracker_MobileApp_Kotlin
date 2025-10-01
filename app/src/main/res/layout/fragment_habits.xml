@@ -70,25 +70,46 @@
 
                     </LinearLayout>
 
-                    <androidx.cardview.widget.CardView
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        app:cardCornerRadius="16dp"
-                        app:cardElevation="4dp"
-                        app:cardBackgroundColor="#30FFFFFF"
+                    <com.google.android.material.card.MaterialCardView
+                        android:layout_width="52dp"
+                        android:layout_height="52dp"
+                        app:cardCornerRadius="26dp"
+                        app:cardElevation="6dp"
+                        app:cardBackgroundColor="#FF6B35"
                         android:clickable="true"
                         android:focusable="true"
+                        app:rippleColor="#40FFFFFF"
                         android:foreground="?android:attr/selectableItemBackground">
 
-                        <ImageView
-                            android:id="@+id/ivReminders"
-                            android:layout_width="24dp"
-                            android:layout_height="24dp"
-                            android:layout_gravity="center"
-                            android:src="@drawable/remind_01"
-                            app:tint="#FFFFFF"/>
+                        <FrameLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent">
 
-                    </androidx.cardview.widget.CardView>
+                            <ImageView
+                                android:id="@+id/ivReminders"
+                                android:layout_width="24dp"
+                                android:layout_height="24dp"
+                                android:layout_gravity="center"
+                                android:src="@drawable/ic_reminder"
+                                app:tint="#FFFFFF"/>
+
+                            <!-- Notification Badge -->
+                            <TextView
+                                android:layout_width="16dp"
+                                android:layout_height="16dp"
+                                android:layout_gravity="top|end"
+                                android:layout_marginTop="6dp"
+                                android:layout_marginEnd="6dp"
+                                android:background="@drawable/bg_notification_badge"
+                                android:text="!"
+                                android:textSize="10sp"
+                                android:textStyle="bold"
+                                android:textColor="#FFFFFF"
+                                android:gravity="center"/>
+
+                        </FrameLayout>
+
+                    </com.google.android.material.card.MaterialCardView>
 
                 </LinearLayout>
 
