@@ -84,7 +84,7 @@
                                 android:layout_height="24dp"
                                 android:layout_gravity="center"
                                 android:src="@drawable/ic_calendar"
-                                android:tint="@android:color/white" />
+                                app:tint="@android:color/white" />
 
                         </com.google.android.material.card.MaterialCardView>
 

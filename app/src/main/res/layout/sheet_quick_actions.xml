@@ -60,4 +60,15 @@
         <TextView android:text="Add 250 ml" android:layout_marginStart="12dp"
             android:layout_width="wrap_content" android:layout_height="wrap_content"/>
     </LinearLayout>
+
+    <LinearLayout android:id="@+id/actionReminders"
+        android:layout_width="match_parent" android:layout_height="48dp"
+        android:gravity="center_vertical" android:paddingHorizontal="8dp">
+        <ImageView android:src="@drawable/ic_reminder"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            app:tint="@color/dc_primary" />
+        <TextView android:text="Reminders" android:layout_marginStart="12dp"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+    </LinearLayout>
 </LinearLayout>

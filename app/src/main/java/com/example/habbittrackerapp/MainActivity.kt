@@ -14,6 +14,7 @@ import com.example.habbittrackerapp.auth.AuthManager
 import com.example.habbittrackerapp.ui.habits.HabitsFragment
 import com.example.habbittrackerapp.ui.hydration.ModernHydrationFragment
 import com.example.habbittrackerapp.ui.mood.ModernMoodFragment
+import com.example.habbittrackerapp.ui.reminders.RemindersFragment
 import com.example.habbittrackerapp.ui.settings.ModernSettingsFragment
 import com.google.android.material.bottomappbar.BottomAppBar
 import com.google.android.material.bottomnavigation.BottomNavigationView
@@ -82,6 +83,17 @@ class MainActivity : AppCompatActivity() {
             .setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out)
             .replace(R.id.navHost, f)
             .commit()
+            
+        // Hide main FAB for RemindersFragment since it has its own FAB
+        if (f is RemindersFragment) {
+            fabAdd.hide()
+        } else {
+            fabAdd.show()
+        }
+    }
+
+    private fun navigateToReminders() {
+        load(RemindersFragment())
     }
 
     private fun showQuickActions() {
@@ -96,6 +108,10 @@ class MainActivity : AppCompatActivity() {
         }
         v.findViewById<View>(R.id.actionAdd250).setOnClickListener {
             dialog.dismiss(); (currentFragment() as? ModernHydrationFragment)?.addWater(250)
+        }
+        v.findViewById<View>(R.id.actionReminders).setOnClickListener {
+            dialog.dismiss()
+            navigateToReminders()
         }
         dialog.setContentView(v)
         dialog.show()
