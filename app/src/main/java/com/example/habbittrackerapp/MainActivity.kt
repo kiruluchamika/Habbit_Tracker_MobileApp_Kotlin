@@ -1,9 +1,11 @@
 package com.example.habbittrackerapp
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
+import com.example.habbittrackerapp.auth.AuthManager
 import com.example.habbittrackerapp.ui.habits.HabitsFragment
 import com.example.habbittrackerapp.ui.hydration.ModernHydrationFragment
 import com.example.habbittrackerapp.ui.mood.ModernMoodFragment
@@ -17,9 +19,20 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var bottomNav: BottomNavigationView
     private lateinit var fabAdd: FloatingActionButton
+    private lateinit var auth: AuthManager
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        
+        // Check authentication first
+        auth = AuthManager(this)
+        if (!auth.isSignedIn()) {
+            // Redirect to sign in if not authenticated
+            startActivity(Intent(this, SignInActivity::class.java))
+            finish()
+            return
+        }
+        
         setContentView(R.layout.activity_main)
 
         bottomNav = findViewById(R.id.bottomNav)

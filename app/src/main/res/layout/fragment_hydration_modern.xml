@@ -43,7 +43,8 @@
                         android:orientation="vertical">
 
                         <TextView
-                            android:text="💧 Hydration Tracker"
+                            android:id="@+id/tvGreeting"
+                            android:text="Hello, User! 💧"
                             android:textSize="28sp"
                             android:textStyle="bold"
                             android:textColor="@android:color/white"

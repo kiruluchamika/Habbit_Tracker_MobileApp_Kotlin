@@ -14,6 +14,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.habbittrackerapp.R
 import com.example.habbittrackerapp.data.MoodEntry
 import com.example.habbittrackerapp.data.MoodStore
+import com.example.habbittrackerapp.auth.AuthManager
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.floatingactionbutton.FloatingActionButton
@@ -26,6 +27,7 @@ class ModernMoodFragment : Fragment(R.layout.fragment_mood_modern) {
 
     private lateinit var store: MoodStore
     private lateinit var adapter: ModernMoodAdapter
+    private lateinit var auth: AuthManager
 
     // Views
     private lateinit var tvUserName: TextView
@@ -95,7 +97,13 @@ class ModernMoodFragment : Fragment(R.layout.fragment_mood_modern) {
 
     private fun setupStore() {
         store = MoodStore(requireContext())
+        auth = AuthManager(requireContext())
         settings = store.loadSettings()
+        
+        // Set user name
+        val userName = auth.name() ?: "User"
+        val firstName = userName.split(" ").firstOrNull() ?: userName
+        tvUserName.text = firstName
     }
 
     private fun setupRecyclerView() {

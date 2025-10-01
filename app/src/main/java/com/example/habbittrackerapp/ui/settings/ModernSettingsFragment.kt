@@ -5,23 +5,32 @@ import android.app.TimePickerDialog
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
-import android.widget.*
-import androidx.fragment.app.Fragment
+import android.widget.LinearLayout
+import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.widget.SwitchCompat
+import androidx.fragment.app.Fragment
 import com.example.habbittrackerapp.R
 import com.example.habbittrackerapp.data.AppSettings
+import com.example.habbittrackerapp.data.HydrationSettings
+import com.example.habbittrackerapp.data.HydrationStore
 import com.example.habbittrackerapp.data.SettingsStore
+import com.example.habbittrackerapp.auth.AuthManager
+import com.example.habbittrackerapp.SignInActivity
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.textfield.TextInputEditText
-import java.io.FileOutputStream
 import java.text.SimpleDateFormat
-import java.util.*
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
 
 class ModernSettingsFragment : Fragment(R.layout.fragment_settings_modern) {
 
     private lateinit var settingsStore: SettingsStore
+    private lateinit var hydrationStore: HydrationStore
+    private lateinit var auth: AuthManager
     private lateinit var currentSettings: AppSettings
 
     // Profile Views
@@ -76,6 +85,8 @@ class ModernSettingsFragment : Fragment(R.layout.fragment_settings_modern) {
         super.onViewCreated(view, savedInstanceState)
 
         settingsStore = SettingsStore(requireContext())
+        hydrationStore = HydrationStore(requireContext())
+        auth = AuthManager(requireContext())
         currentSettings = settingsStore.loadSettings()
 
         initViews(view)
@@ -209,7 +220,14 @@ class ModernSettingsFragment : Fragment(R.layout.fragment_settings_modern) {
     }
 
     private fun loadCurrentSettings() {
-        // Profile - will be loaded in profile dialog
+        // Sync profile data from AuthManager
+        val userName = auth.name() ?: currentSettings.userName
+        val userEmail = auth.email() ?: currentSettings.userEmail
+        
+        currentSettings = currentSettings.copy(
+            userName = userName,
+            userEmail = userEmail
+        )
 
         // Reminders & Notifications
         switchHydrationReminders.isChecked = currentSettings.hydrationRemindersEnabled
@@ -282,6 +300,33 @@ class ModernSettingsFragment : Fragment(R.layout.fragment_settings_modern) {
         )
         
         settingsStore.saveSettings(currentSettings)
+        syncHydrationSettings()
+    }
+
+    private fun syncHydrationSettings() {
+        // Update HydrationStore with settings from the main settings
+        val hydrationSettings = HydrationSettings(
+            dailyGoal = currentSettings.dailyGoal,
+            reminderInterval = currentSettings.reminderInterval,
+            startTime = parseTimeToHour(currentSettings.quietStartTime),
+            endTime = parseTimeToHour(currentSettings.quietEndTime),
+            isEnabled = currentSettings.hydrationRemindersEnabled,
+            cupSize = currentSettings.quickPreset1 // Use first preset as default cup size
+        )
+        
+        hydrationStore.saveSettings(hydrationSettings)
+        
+        // Show feedback to user
+        Toast.makeText(requireContext(), "Settings saved successfully! ✓", Toast.LENGTH_SHORT).show()
+    }
+    
+    private fun parseTimeToHour(timeString: String): Int {
+        return try {
+            val parts = timeString.split(":")
+            parts[0].toInt()
+        } catch (e: Exception) {
+            8 // Default to 8 AM if parsing fails
+        }
     }
 
     private fun showTimePicker(title: String, onTimeSelected: (String) -> Unit) {
@@ -297,18 +342,27 @@ class ModernSettingsFragment : Fragment(R.layout.fragment_settings_modern) {
         val etName = view.findViewById<TextInputEditText>(R.id.etProfileName)
         val etEmail = view.findViewById<TextInputEditText>(R.id.etProfileEmail)
         
-        etName.setText(currentSettings.userName)
-        etEmail.setText(currentSettings.userEmail)
+        // Load current user data from AuthManager
+        etName.setText(auth.name() ?: currentSettings.userName)
+        etEmail.setText(auth.email() ?: currentSettings.userEmail)
         
         AlertDialog.Builder(requireContext())
             .setTitle("Edit Profile")
             .setView(view)
             .setPositiveButton("Save") { _, _ ->
+                val newName = etName.text.toString().trim()
+                val newEmail = etEmail.text.toString().trim()
+                
+                // Update settings store
                 currentSettings = currentSettings.copy(
-                    userName = etName.text.toString(),
-                    userEmail = etEmail.text.toString()
+                    userName = newName,
+                    userEmail = newEmail
                 )
                 settingsStore.saveSettings(currentSettings)
+                
+                // Note: In the current AuthManager, we can't easily update user details
+                // This would require enhancing AuthManager to support profile updates
+                Toast.makeText(requireContext(), "Profile updated in app settings", Toast.LENGTH_SHORT).show()
             }
             .setNegativeButton("Cancel", null)
             .show()
@@ -362,8 +416,8 @@ class ModernSettingsFragment : Fragment(R.layout.fragment_settings_modern) {
     private fun showDeveloperInfo() {
         AlertDialog.Builder(requireContext())
             .setTitle("About Developer")
-            .setMessage("Habit Tracker v1.5.0\n\n" +
-                       "Developed with ❤️ using:\n" +
+            .setMessage("Digi-Care v1.0.0\n\n" +
+                       "Developed with ❤️ Chami_X_Hetti:\n" +
                        "• Kotlin & Android\n" +
                        "• Material Design 3\n" +
                        "• Modern Architecture\n\n" +
@@ -381,10 +435,18 @@ class ModernSettingsFragment : Fragment(R.layout.fragment_settings_modern) {
     private fun showSignOutDialog() {
         AlertDialog.Builder(requireContext())
             .setTitle("Sign Out")
-            .setMessage("Are you sure you want to sign out?")
+            .setMessage("Are you sure you want to sign out?\n\nYou'll need to sign in again to access your data.")
             .setPositiveButton("Sign Out") { _, _ ->
-                // In a real app, handle sign out logic here
+                // Sign out from AuthManager
+                auth.signOut()
+                
                 Toast.makeText(requireContext(), "Signed out successfully", Toast.LENGTH_SHORT).show()
+                
+                // Redirect to SignInActivity
+                val intent = Intent(requireContext(), SignInActivity::class.java)
+                intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                startActivity(intent)
+                requireActivity().finish()
             }
             .setNegativeButton("Cancel", null)
             .show()

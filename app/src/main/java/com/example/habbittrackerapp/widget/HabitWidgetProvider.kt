@@ -8,6 +8,10 @@ import android.content.Intent
 import android.widget.RemoteViews
 import com.example.habbittrackerapp.R
 import com.example.habbittrackerapp.MainActivity
+import com.example.habbittrackerapp.data.Prefs
+import com.example.habbittrackerapp.data.HydrationStore
+import com.example.habbittrackerapp.data.MoodStore
+import com.example.habbittrackerapp.auth.AuthManager
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -51,16 +55,30 @@ class HabitWidgetProvider : AppWidgetProvider() {
     ) {
         val views = RemoteViews(context.packageName, R.layout.widget_habit_tracker)
         
+        // Initialize data stores
+        val prefs = Prefs(context)
+        val hydrationStore = HydrationStore(context)
+        val moodStore = MoodStore(context)
+        val auth = AuthManager(context)
+        
         // Set current date
         val dateFormat = SimpleDateFormat("MMM dd, yyyy", Locale.getDefault())
         val currentDate = dateFormat.format(Date())
         views.setTextViewText(R.id.widget_date, currentDate)
         
-        // Sample habits - in a real app, you'd fetch from your database
-        val habits = getSampleHabits()
+        // Set welcome message with user name
+        val userName = auth.name() ?: "User"
+        val firstName = userName.split(" ").firstOrNull() ?: userName
+        views.setTextViewText(R.id.widget_welcome, "Hello, $firstName!")
+        
+        // Get real habits data
+        val habits = prefs.loadHabits()
         
         // Update habit progress (showing first 3 habits for widget space)
         updateHabitViews(context, views, habits.take(3))
+        
+        // Update summary information
+        updateSummaryViews(context, views, habits, hydrationStore, moodStore)
         
         // Set up click intent to open main app
         val intent = Intent(context, MainActivity::class.java)
@@ -73,7 +91,7 @@ class HabitWidgetProvider : AppWidgetProvider() {
         appWidgetManager.updateAppWidget(appWidgetId, views)
     }
 
-    private fun updateHabitViews(context: Context, views: RemoteViews, habits: List<Habit>) {
+    private fun updateHabitViews(context: Context, views: RemoteViews, habits: List<com.example.habbittrackerapp.data.Habit>) {
         val habitViews = listOf(
             R.id.habit_1_container,
             R.id.habit_2_container,
@@ -100,14 +118,25 @@ class HabitWidgetProvider : AppWidgetProvider() {
                 views.setViewVisibility(habitViews[i], android.view.View.VISIBLE)
                 
                 // Set habit name
-                views.setTextViewText(habitNames[i], habit.name)
+                views.setTextViewText(habitNames[i], habit.title)
                 
                 // Set button appearance based on completion status
-                if (habit.isCompletedToday) {
+                val isCompleted = if (habit.target != null) {
+                    habit.countToday >= habit.target!!
+                } else {
+                    habit.doneToday
+                }
+                
+                if (isCompleted) {
                     views.setTextViewText(habitButtons[i], "✓")
                     views.setInt(habitButtons[i], "setBackgroundResource", R.drawable.widget_button_completed)
                 } else {
-                    views.setTextViewText(habitButtons[i], "○")
+                    val displayText = if (habit.target != null) {
+                        "${habit.countToday}/${habit.target}"
+                    } else {
+                        "○"
+                    }
+                    views.setTextViewText(habitButtons[i], displayText)
                     views.setInt(habitButtons[i], "setBackgroundResource", R.drawable.widget_button_pending)
                 }
                 
@@ -130,19 +159,42 @@ class HabitWidgetProvider : AppWidgetProvider() {
         }
     }
     
-    private fun getSampleHabits(): List<Habit> {
-        // Sample habits - replace this with actual database query
-        return listOf(
-            Habit("1", "Drink Water", false),
-            Habit("2", "Exercise", true),
-            Habit("3", "Read Book", false),
-            Habit("4", "Meditate", false)
-        )
+    private fun updateSummaryViews(
+        context: Context, 
+        views: RemoteViews, 
+        habits: List<com.example.habbittrackerapp.data.Habit>,
+        hydrationStore: HydrationStore,
+        moodStore: MoodStore
+    ) {
+        // Habits summary
+        val completedHabits = habits.count { habit ->
+            if (habit.target != null) {
+                habit.countToday >= habit.target!!
+            } else {
+                habit.doneToday
+            }
+        }
+        val totalHabits = habits.size
+        views.setTextViewText(R.id.widget_habit_summary, "Habits: $completedHabits/$totalHabits")
+        
+        // Hydration summary
+        val hydrationSettings = hydrationStore.loadSettings()
+        val todayTotal = hydrationStore.getTodayTotal()
+        val hydrationPercent = if (hydrationSettings.dailyGoal > 0) {
+            ((todayTotal.toDouble() / hydrationSettings.dailyGoal) * 100).toInt().coerceAtMost(100)
+        } else 0
+        views.setTextViewText(R.id.widget_hydration_summary, "Water: $hydrationPercent%")
+        
+        // Mood summary
+        val allMoods = moodStore.load()
+        val todayKey = moodStore.dayKey()
+        val todayMoods = allMoods.filter { it.date == todayKey }
+        val moodText = if (todayMoods.isNotEmpty()) {
+            val latestMood = todayMoods.last()
+            "Mood: ${latestMood.emoji}"
+        } else {
+            "Mood: --"
+        }
+        views.setTextViewText(R.id.widget_mood_summary, moodText)
     }
 }
-
-data class Habit(
-    val id: String,
-    val name: String,
-    val isCompletedToday: Boolean
-)
