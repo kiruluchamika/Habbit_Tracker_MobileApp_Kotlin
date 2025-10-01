@@ -1,7 +1,7 @@
 <resources>
     <string name="widget_description">Track your daily habits quickly from your home screen</string>
-    <string name="app_name">Habbit Tracker App</string>
-    <string name="insert_your_e_mail_or_username_here">Insert your E-mail</string>
+    <string name="app_name">Digi-Care</string>
+    <string name="insert_your_e_mail_or_username_here">  Insert your E-mail</string>
     <string name="hi_welcome">Hi, Welcome!</string>
     <string name="e_mail_address_username">E-mail Address / Username</string>
     <string name="insert_your_password_here">Insert your Password</string>

@@ -1,5 +1,6 @@
 package com.example.habbittrackerapp.ui.mood
 
+import android.animation.Animator
 import android.animation.AnimatorSet
 import android.animation.ObjectAnimator
 import android.app.Dialog
@@ -162,24 +163,70 @@ class ModernMoodFragment : Fragment(R.layout.fragment_mood_modern) {
     }
 
     private fun setupAnimations() {
-        // Animate initial view entrance
+        // Enhanced entrance animations with staggered effect
         view?.let { v ->
-            val slideAnimation = AnimationUtils.loadAnimation(requireContext(), R.anim.slide_up_fade_in)
-            v.startAnimation(slideAnimation)
+            v.alpha = 0f
+            v.translationY = 100f
+            
+            // Fade in the main container
+            v.animate()
+                .alpha(1f)
+                .translationY(0f)
+                .setDuration(500)
+                .setInterpolator(android.view.animation.DecelerateInterpolator())
+                .start()
+                
+            // Staggered animation for mood cards
+            animateMoodCardsEntrance()
+            
+            // Animate calendar button with delay
+            btnCalendar.alpha = 0f
+            btnCalendar.translationX = -50f
+            btnCalendar.animate()
+                .alpha(1f)
+                .translationX(0f)
+                .setStartDelay(300)
+                .setDuration(400)
+                .setInterpolator(android.view.animation.DecelerateInterpolator())
+                .start()
         }
 
         // Setup mood card animations
         setupMoodCardAnimations()
+    }
+    
+    private fun animateMoodCardsEntrance() {
+        val moodCards = listOf(moodAwesome, moodGood, moodOkay, moodBad, moodTerrible)
+        
+        moodCards.forEachIndexed { index, card ->
+            card.alpha = 0f
+            card.translationY = 50f
+            card.scaleX = 0.8f
+            card.scaleY = 0.8f
+            
+            card.animate()
+                .alpha(1f)
+                .translationY(0f)
+                .scaleX(1f)
+                .scaleY(1f)
+                .setStartDelay((index * 100).toLong())
+                .setDuration(300)
+                .setInterpolator(android.view.animation.OvershootInterpolator(0.5f))
+                .start()
+        }
     }
 
     private fun setupMoodCardAnimations() {
         val moodCards = listOf(moodAwesome, moodGood, moodOkay, moodBad, moodTerrible)
         
         moodCards.forEach { card ->
+            // Enhanced hover effect
             card.setOnTouchListener { v, event ->
                 when (event.action) {
                     android.view.MotionEvent.ACTION_DOWN -> {
                         animateCardPress(v as MaterialCardView, true)
+                        // Add ripple effect simulation
+                        animateCardRipple(v)
                     }
                     android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> {
                         animateCardPress(v as MaterialCardView, false)
@@ -187,19 +234,45 @@ class ModernMoodFragment : Fragment(R.layout.fragment_mood_modern) {
                 }
                 false
             }
+            
+            // Add subtle breathing animation
+            startBreathingAnimation(card)
         }
+    }
+    
+    private fun animateCardRipple(card: MaterialCardView) {
+        // Create a subtle glow effect with scale
+        card.animate()
+            .scaleX(1.05f)
+            .scaleY(1.05f)
+            .setDuration(150)
+            .withEndAction {
+                card.animate()
+                    .scaleX(1f)
+                    .scaleY(1f)
+                    .setDuration(150)
+                    .start()
+            }
+            .start()
+    }
+    
+    private fun startBreathingAnimation(card: MaterialCardView) {
+        val breatheIn = ObjectAnimator.ofFloat(card, "alpha", 0.7f, 1.0f)
+        breatheIn.duration = 2000
+        breatheIn.repeatMode = ObjectAnimator.REVERSE
+        breatheIn.repeatCount = ObjectAnimator.INFINITE
+        breatheIn.interpolator = android.view.animation.AccelerateDecelerateInterpolator()
+        breatheIn.start()
     }
 
     private fun animateCardPress(card: MaterialCardView, pressed: Boolean) {
         val scale = if (pressed) 0.95f else 1.0f
-        val elevation = if (pressed) 6f else 2f
         
         val scaleX = ObjectAnimator.ofFloat(card, "scaleX", scale)
         val scaleY = ObjectAnimator.ofFloat(card, "scaleY", scale)
-        val elevationAnim = ObjectAnimator.ofFloat(card, "cardElevation", elevation)
         
         val animatorSet = AnimatorSet()
-        animatorSet.playTogether(scaleX, scaleY, elevationAnim)
+        animatorSet.playTogether(scaleX, scaleY)
         animatorSet.duration = 100
         animatorSet.start()
     }
@@ -238,8 +311,8 @@ class ModernMoodFragment : Fragment(R.layout.fragment_mood_modern) {
             else -> return
         }
 
-        // Animate selection
-        animateCardPress(moodCard, true)
+        // Enhanced selection animation with success effect
+        animateMoodSelection(moodCard)
         
         // Create mood entry
         val entry = MoodEntry(
@@ -259,13 +332,66 @@ class ModernMoodFragment : Fragment(R.layout.fragment_mood_modern) {
                 if (shouldUpdate) {
                     updateMoodEntry(existingEntry, entry)
                 }
-                animateCardPress(moodCard, false)
             }
         } else {
             saveMoodEntry(entry)
             showMoodSavedFeedback(moodName)
-            animateCardPress(moodCard, false)
         }
+    }
+    
+    private fun animateMoodSelection(moodCard: MaterialCardView) {
+        // Multi-stage selection animation
+        val pulseScale = 1.1f
+        val finalScale = 1.0f
+        
+        // Stage 1: Press down
+        val pressDown = AnimatorSet().apply {
+            playTogether(
+                ObjectAnimator.ofFloat(moodCard, "scaleX", 0.9f),
+                ObjectAnimator.ofFloat(moodCard, "scaleY", 0.9f)
+            )
+            duration = 100
+        }
+        
+        // Stage 2: Pulse out (success indication)
+        val pulseOut = AnimatorSet().apply {
+            playTogether(
+                ObjectAnimator.ofFloat(moodCard, "scaleX", pulseScale),
+                ObjectAnimator.ofFloat(moodCard, "scaleY", pulseScale),
+                ObjectAnimator.ofFloat(moodCard, "alpha", 0.8f, 1.0f)
+            )
+            duration = 200
+            interpolator = android.view.animation.OvershootInterpolator()
+        }
+        
+        // Stage 3: Settle back
+        val settleBack = AnimatorSet().apply {
+            playTogether(
+                ObjectAnimator.ofFloat(moodCard, "scaleX", finalScale),
+                ObjectAnimator.ofFloat(moodCard, "scaleY", finalScale)
+            )
+            duration = 150
+            interpolator = android.view.animation.DecelerateInterpolator()
+        }
+        
+        // Execute animation sequence
+        pressDown.start()
+        pressDown.addListener(object : Animator.AnimatorListener {
+            override fun onAnimationStart(animation: Animator) {}
+            override fun onAnimationCancel(animation: Animator) {}
+            override fun onAnimationRepeat(animation: Animator) {}
+            override fun onAnimationEnd(animation: Animator) {
+                pulseOut.start()
+                pulseOut.addListener(object : Animator.AnimatorListener {
+                    override fun onAnimationStart(animation: Animator) {}
+                    override fun onAnimationCancel(animation: Animator) {}
+                    override fun onAnimationRepeat(animation: Animator) {}
+                    override fun onAnimationEnd(animation: Animator) {
+                        settleBack.start()
+                    }
+                })
+            }
+        })
     }
 
     private fun saveMoodEntry(entry: MoodEntry) {
