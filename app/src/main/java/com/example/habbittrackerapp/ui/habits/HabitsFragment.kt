@@ -14,6 +14,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.habbittrackerapp.R
 import com.example.habbittrackerapp.data.Habit
 import com.example.habbittrackerapp.data.Prefs
+import com.example.habbittrackerapp.auth.AuthManager
 import com.google.android.material.snackbar.Snackbar
 import java.text.SimpleDateFormat
 import java.util.*
@@ -22,7 +23,9 @@ class HabitsFragment : Fragment(R.layout.fragment_habits) {
 
     private lateinit var prefs: Prefs
     private lateinit var adapter: HabitsAdapter
+    private lateinit var auth: AuthManager
 
+    private lateinit var tvWelcome: TextView
     private lateinit var tvDate: TextView
     private lateinit var tvDateSubtitle: TextView
     private lateinit var tvLevel: TextView
@@ -45,8 +48,10 @@ class HabitsFragment : Fragment(R.layout.fragment_habits) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         prefs = Prefs(requireContext())
+        auth = AuthManager(requireContext())
 
         // find views
+        tvWelcome = view.findViewById(R.id.tvWelcome)
         tvDate = view.findViewById(R.id.tvDate)
         tvDateSubtitle = view.findViewById(R.id.tvDateSubtitle)
         tvLevel = view.findViewById(R.id.tvLevel)
@@ -93,6 +98,11 @@ class HabitsFragment : Fragment(R.layout.fragment_habits) {
 
     // -------- Dates & daily rollover --------
     private fun setTodayLabel() {
+        // Set personalized welcome message
+        val userName = auth.name() ?: "User"
+        val firstName = userName.split(" ").firstOrNull() ?: userName
+        tvWelcome.text = "Welcome back, $firstName!"
+        
         tvDate.text = "Your habits"
         val sdf = SimpleDateFormat("EEEE, MMMM d", Locale.getDefault())
         tvDateSubtitle.text = "for ${sdf.format(Date()).lowercase()}"

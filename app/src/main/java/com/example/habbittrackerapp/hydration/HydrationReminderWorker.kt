@@ -37,7 +37,36 @@ class HydrationReminderWorker(
             // Create notification channel
             createNotificationChannel(context)
             
-            // Schedule repeating work
+            // For intervals less than 15 minutes, use OneTimeWork with chaining
+            if (settings.reminderInterval < 15) {
+                scheduleShortIntervalReminder(context, settings)
+            } else {
+                schedulePeriodicReminder(context, settings)
+            }
+        }
+        
+        private fun scheduleShortIntervalReminder(context: Context, settings: HydrationSettings) {
+            val constraints = Constraints.Builder()
+                .setRequiredNetworkType(NetworkType.NOT_REQUIRED)
+                .setRequiresBatteryNotLow(false)
+                .build()
+                
+            val initialDelay = calculateInitialDelay(settings)
+            val workRequest = OneTimeWorkRequestBuilder<HydrationReminderWorker>()
+                .setConstraints(constraints)
+                .setInitialDelay(initialDelay, TimeUnit.MILLISECONDS)
+                .addTag("short_interval_reminder")
+                .build()
+            
+            WorkManager.getInstance(context)
+                .enqueueUniqueWork(
+                    WORK_NAME,
+                    ExistingWorkPolicy.REPLACE,
+                    workRequest
+                )
+        }
+        
+        private fun schedulePeriodicReminder(context: Context, settings: HydrationSettings) {
             val constraints = Constraints.Builder()
                 .setRequiredNetworkType(NetworkType.NOT_REQUIRED)
                 .setRequiresBatteryNotLow(false)
@@ -114,10 +143,43 @@ class HydrationReminderWorker(
                 sendHydrationReminder()
             }
             
+            // If this is a short interval reminder, schedule the next one
+            if (settings.reminderInterval < 15 && tags.contains("short_interval_reminder")) {
+                scheduleNextShortIntervalReminder(settings)
+            }
+            
             Result.success()
         } catch (e: Exception) {
             Result.failure()
         }
+    }
+    
+    private fun scheduleNextShortIntervalReminder(settings: HydrationSettings) {
+        val constraints = Constraints.Builder()
+            .setRequiredNetworkType(NetworkType.NOT_REQUIRED)
+            .setRequiresBatteryNotLow(false)
+            .build()
+            
+        val nextDelay = if (shouldSendNotification(settings)) {
+            // Schedule next reminder after the interval
+            settings.reminderInterval.toLong() * 60 * 1000 // Convert minutes to milliseconds
+        } else {
+            // If outside active hours, wait until tomorrow's start time
+            calculateInitialDelay(settings)
+        }
+        
+        val workRequest = OneTimeWorkRequestBuilder<HydrationReminderWorker>()
+            .setConstraints(constraints)
+            .setInitialDelay(nextDelay, TimeUnit.MILLISECONDS)
+            .addTag("short_interval_reminder")
+            .build()
+        
+        WorkManager.getInstance(applicationContext)
+            .enqueueUniqueWork(
+                WORK_NAME,
+                ExistingWorkPolicy.REPLACE,
+                workRequest
+            )
     }
     
     private fun shouldSendNotification(settings: HydrationSettings): Boolean {
@@ -164,14 +226,14 @@ class HydrationReminderWorker(
         )
         
         val notification = NotificationCompat.Builder(applicationContext, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_notification) // You'll need to add this icon
+            .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(title)
             .setContentText(message)
             .setStyle(NotificationCompat.BigTextStyle().bigText(message))
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setContentIntent(pendingIntent)
             .addAction(
-                R.drawable.ic_add_water,
+                R.drawable.ic_add,
                 "Quick Add ${settings.cupSize}ml",
                 quickLogPendingIntent
             )

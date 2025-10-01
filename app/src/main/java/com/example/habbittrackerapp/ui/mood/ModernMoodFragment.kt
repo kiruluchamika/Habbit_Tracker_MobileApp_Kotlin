@@ -14,6 +14,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.habbittrackerapp.R
 import com.example.habbittrackerapp.data.MoodEntry
 import com.example.habbittrackerapp.data.MoodStore
+import com.example.habbittrackerapp.auth.AuthManager
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.floatingactionbutton.FloatingActionButton
@@ -26,8 +27,10 @@ class ModernMoodFragment : Fragment(R.layout.fragment_mood_modern) {
 
     private lateinit var store: MoodStore
     private lateinit var adapter: ModernMoodAdapter
+    private lateinit var auth: AuthManager
 
     // Views
+    private lateinit var tvWelcome: TextView
     private lateinit var tvUserName: TextView
     private lateinit var tvCurrentDate: TextView
     private lateinit var layoutTodayMood: LinearLayout
@@ -68,7 +71,14 @@ class ModernMoodFragment : Fragment(R.layout.fragment_mood_modern) {
         updateUI()
     }
 
+    override fun onResume() {
+        super.onResume()
+        // Refresh user greeting when returning to the page
+        updateUserGreeting()
+    }
+
     private fun initializeViews(view: View) {
+        tvWelcome = view.findViewById(R.id.tvWelcome)
         tvUserName = view.findViewById(R.id.tvUserName)
         tvCurrentDate = view.findViewById(R.id.tvCurrentDate)
         layoutTodayMood = view.findViewById(R.id.layoutTodayMood)
@@ -95,7 +105,22 @@ class ModernMoodFragment : Fragment(R.layout.fragment_mood_modern) {
 
     private fun setupStore() {
         store = MoodStore(requireContext())
+        auth = AuthManager(requireContext())
         settings = store.loadSettings()
+        
+        // Set personalized greeting and name
+        val userName = auth.name() ?: "User"
+        val firstName = userName.split(" ").firstOrNull() ?: userName
+        
+        // Update welcome message with personalized greeting
+        updateUserGreeting()
+    }
+    
+    private fun updateUserGreeting() {
+        val userName = auth.name() ?: "User"
+        val firstName = userName.split(" ").firstOrNull() ?: userName
+        tvWelcome.text = "Hello, $firstName!"
+        tvUserName.text = "How are you feeling today?"
     }
 
     private fun setupRecyclerView() {

@@ -12,6 +12,9 @@ import com.example.habbittrackerapp.R
 import com.example.habbittrackerapp.data.HydrationEntry
 import com.example.habbittrackerapp.data.HydrationSettings
 import com.example.habbittrackerapp.data.HydrationStore
+import com.example.habbittrackerapp.data.SettingsStore
+import com.example.habbittrackerapp.data.AppSettings
+import com.example.habbittrackerapp.auth.AuthManager
 import com.example.habbittrackerapp.hydration.HydrationReminderWorker
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.TextInputEditText
@@ -23,8 +26,11 @@ import kotlin.math.roundToInt
 class ModernHydrationFragment : Fragment(R.layout.fragment_hydration_modern) {
 
     private lateinit var store: HydrationStore
+    private lateinit var settingsStore: SettingsStore
+    private lateinit var auth: AuthManager
     
     // Header Views
+    private lateinit var tvGreeting: TextView
     private lateinit var tvDate: TextView
     private lateinit var btnSettings: ImageButton
     
@@ -64,11 +70,15 @@ class ModernHydrationFragment : Fragment(R.layout.fragment_hydration_modern) {
         super.onViewCreated(view, savedInstanceState)
         
         store = HydrationStore(requireContext())
+        settingsStore = SettingsStore(requireContext())
+        auth = AuthManager(requireContext())
         initViews(view)
         setupListeners()
         setupRecyclerView()
         refreshUI()
         updateDate()
+        updateQuickAddButtons()
+        updateGreeting()
         
         // Initialize reminders
         val settings = store.loadSettings()
@@ -76,9 +86,17 @@ class ModernHydrationFragment : Fragment(R.layout.fragment_hydration_modern) {
             HydrationReminderWorker.scheduleReminders(requireContext())
         }
     }
+
+    override fun onResume() {
+        super.onResume()
+        // Refresh UI when returning from settings or other fragments
+        refreshUI()
+        updateQuickAddButtons()
+    }
     
     private fun initViews(view: View) {
         // Header
+        tvGreeting = view.findViewById(R.id.tvGreeting)
         tvDate = view.findViewById(R.id.tvDate)
         btnSettings = view.findViewById(R.id.btnSettings)
         
@@ -114,9 +132,18 @@ class ModernHydrationFragment : Fragment(R.layout.fragment_hydration_modern) {
     }
     
     private fun setupListeners() {
-        btnAdd100.setOnClickListener { addWater(100) }
-        btnAdd250.setOnClickListener { addWater(250) }
-        btnAdd500.setOnClickListener { addWater(500) }
+        btnAdd100.setOnClickListener { 
+            val appSettings = settingsStore.loadSettings()
+            addWater(100) // Keep 100ml as fixed small amount
+        }
+        btnAdd250.setOnClickListener { 
+            val appSettings = settingsStore.loadSettings()
+            addWater(appSettings.quickPreset1) 
+        }
+        btnAdd500.setOnClickListener { 
+            val appSettings = settingsStore.loadSettings()
+            addWater(appSettings.quickPreset2) 
+        }
         btnCustom.setOnClickListener { showCustomAmountDialog() }
         
         fabQuickAdd.setOnClickListener { addWater(store.loadSettings().cupSize) }
@@ -273,6 +300,22 @@ class ModernHydrationFragment : Fragment(R.layout.fragment_hydration_modern) {
         tvDate.text = "Today, $today"
     }
     
+    private fun updateQuickAddButtons() {
+        val appSettings = settingsStore.loadSettings()
+        val units = appSettings.units
+        
+        // Update button texts with current settings
+        btnAdd100.text = "100 $units"
+        btnAdd250.text = "${appSettings.quickPreset1} $units"
+        btnAdd500.text = "${appSettings.quickPreset2} $units"
+    }
+    
+    private fun updateGreeting() {
+        val userName = auth.name() ?: "User"
+        val firstName = userName.split(" ").firstOrNull() ?: userName
+        tvGreeting.text = "Hello, $firstName! 💧"
+    }
+
     private fun showCustomAmountDialog() {
         val view = layoutInflater.inflate(R.layout.dialog_custom_water, null)
         val etAmount = view.findViewById<TextInputEditText>(R.id.etCustomAmount)

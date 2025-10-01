@@ -77,7 +77,7 @@
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="52dp"
+            android:layout_height="61dp"
             android:layout_marginTop="6dp"
             android:background="@drawable/dc_input_bg"
             android:gravity="center_vertical">
