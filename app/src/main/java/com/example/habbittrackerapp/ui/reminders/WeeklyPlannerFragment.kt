@@ -3,6 +3,7 @@ package com.example.habbittrackerapp.ui.reminders
 import android.app.TimePickerDialog
 import android.os.Bundle
 import android.view.View
+import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.Spinner
@@ -73,6 +74,11 @@ class WeeklyPlannerFragment : Fragment(R.layout.fragment_weekly_planner_cards) {
 
     private fun loadSlots() {
         val slots = store.getWeeklySlots()
+        android.util.Log.d("WeeklyPlanner", "Loaded ${slots.size} slots from store")
+        slots.forEach { slot ->
+            android.util.Log.d("WeeklyPlanner", "Slot: ${slot.title}, day: ${slot.dayOfWeek}")
+        }
+        
         dayCardAdapters.forEach { (dayOfWeek, adapter) ->
             adapter.updateSlots(slots)
         }
@@ -109,8 +115,8 @@ class WeeklyPlannerFragment : Fragment(R.layout.fragment_weekly_planner_cards) {
         val etEmoji = dialogView.findViewById<EditText>(R.id.etSlotEmoji)
         val spinnerDay = dialogView.findViewById<Spinner>(R.id.spinnerDay)
         val spinnerCategory = dialogView.findViewById<Spinner>(R.id.spinnerCategory)
-        val btnStartTime = dialogView.findViewById<MaterialButton>(R.id.btnStartTime)
-        val btnEndTime = dialogView.findViewById<MaterialButton>(R.id.btnEndTime)
+        val btnStartTime = dialogView.findViewById<Button>(R.id.btnStartTime)
+        val btnEndTime = dialogView.findViewById<Button>(R.id.btnEndTime)
         
         var selectedStartTime = timeSlot
         var selectedEndTime = addMinutesToTime(timeSlot, 30)
@@ -177,7 +183,7 @@ class WeeklyPlannerFragment : Fragment(R.layout.fragment_weekly_planner_cards) {
         ).show()
     }
 
-    private fun updateTimeButtons(startBtn: MaterialButton, endBtn: MaterialButton, start: String, end: String) {
+    private fun updateTimeButtons(startBtn: Button, endBtn: Button, start: String, end: String) {
         startBtn.text = start
         endBtn.text = end
     }
@@ -204,7 +210,12 @@ class WeeklyPlannerFragment : Fragment(R.layout.fragment_weekly_planner_cards) {
         endTime: String,
         category: SlotCategory
     ) {
-        if (title.isBlank()) return
+        if (title.isBlank()) {
+            android.util.Log.d("WeeklyPlanner", "Title is blank, not saving")
+            return
+        }
+
+        android.util.Log.d("WeeklyPlanner", "Saving slot: $title, day: $dayOfWeek, time: $startTime-$endTime")
 
         val slot = existing?.copy(
             title = title,
@@ -224,7 +235,9 @@ class WeeklyPlannerFragment : Fragment(R.layout.fragment_weekly_planner_cards) {
             category = category
         )
 
+        android.util.Log.d("WeeklyPlanner", "Created slot with id: ${slot.id}")
         store.saveWeeklySlot(slot)
+        android.util.Log.d("WeeklyPlanner", "Slot saved, reloading slots")
         loadSlots()
     }
 

@@ -19,16 +19,23 @@ class DayCardAdapter(
 ) {
 
     private var slots: List<WeeklyPlannerSlot> = emptyList()
+    private var dayCardView: View? = null
 
     fun updateSlots(newSlots: List<WeeklyPlannerSlot>) {
         slots = newSlots.filter { it.dayOfWeek == dayOfWeek }
             .sortedBy { it.startTime }
+        
+        // Refresh the UI if view exists
+        dayCardView?.let { view ->
+            refreshSlotsDisplay(view)
+        }
     }
 
     fun createDayCardView(parent: ViewGroup): View {
         val view = LayoutInflater.from(parent.context)
             .inflate(R.layout.item_day_card_simple, parent, false)
         
+        dayCardView = view
         setupDayCard(view)
         return view
     }
@@ -49,6 +56,14 @@ class DayCardAdapter(
         btnAddFirstDaySlot.setOnClickListener { onAddSlot(dayOfWeek) }
 
         // Update slots display
+        updateSlotsDisplay(containerSlots, emptyDayState, tvSlotCount)
+    }
+
+    private fun refreshSlotsDisplay(view: View) {
+        val tvSlotCount = view.findViewById<TextView>(R.id.tvSlotCount)
+        val containerSlots = view.findViewById<LinearLayout>(R.id.containerSlots)
+        val emptyDayState = view.findViewById<LinearLayout>(R.id.emptyDayState)
+        
         updateSlotsDisplay(containerSlots, emptyDayState, tvSlotCount)
     }
 

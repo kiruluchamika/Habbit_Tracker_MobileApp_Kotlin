@@ -108,15 +108,14 @@
         android:orientation="horizontal"
         android:layout_marginBottom="8dp">
 
-        <com.google.android.material.button.MaterialButton
+        <Button
             android:id="@+id/btnStartTime"
             android:layout_width="0dp"
             android:layout_height="56dp"
             android:layout_weight="1"
             android:layout_marginEnd="8dp"
             android:text="09:00"
-            app:cornerRadius="16dp"
-            style="@style/Widget.MaterialComponents.Button.OutlinedButton"/>
+            android:background="@drawable/time_badge_bg"/>
 
         <TextView
             android:text="to"
@@ -127,15 +126,14 @@
             android:layout_marginHorizontal="8dp"
             android:gravity="center"/>
 
-        <com.google.android.material.button.MaterialButton
+        <Button
             android:id="@+id/btnEndTime"
             android:layout_width="0dp"
             android:layout_height="56dp"
             android:layout_weight="1"
             android:layout_marginStart="8dp"
             android:text="09:30"
-            app:cornerRadius="16dp"
-            style="@style/Widget.MaterialComponents.Button.OutlinedButton"/>
+            android:background="@drawable/time_badge_bg"/>
 
     </LinearLayout>
 
