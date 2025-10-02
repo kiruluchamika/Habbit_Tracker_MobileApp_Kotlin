@@ -6,6 +6,8 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
 
     <application
         android:allowBackup="true"
@@ -57,6 +59,29 @@
             android:exported="false">
             <intent-filter>
                 <action android:name="QUICK_LOG_WATER" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Reminder Broadcast Receiver -->
+        <receiver
+            android:name=".notifications.ReminderBroadcastReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.example.habbittrackerapp.EVENT_REMINDER" />
+                <action android:name="com.example.habbittrackerapp.WEEKLY_REMINDER" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Boot Receiver to reschedule reminders after reboot -->
+        <receiver
+            android:name=".notifications.BootReceiver"
+            android:exported="true"
+            android:enabled="true"
+            android:permission="android.permission.RECEIVE_BOOT_COMPLETED">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </receiver>
 

@@ -13,6 +13,7 @@ import androidx.fragment.app.Fragment
 import com.example.habbittrackerapp.auth.AuthManager
 import com.example.habbittrackerapp.notifications.NotificationHelper
 import com.example.habbittrackerapp.notifications.NotificationPermissionManager
+import com.example.habbittrackerapp.notifications.ReminderScheduler
 import com.example.habbittrackerapp.ui.habits.HabitsFragment
 import com.example.habbittrackerapp.ui.hydration.ModernHydrationFragment
 import com.example.habbittrackerapp.ui.mood.ModernMoodFragment
@@ -54,6 +55,9 @@ class MainActivity : AppCompatActivity() {
 
         // Check for notification permissions on first launch
         checkNotificationPermissions()
+        
+        // Reschedule all reminders to ensure they're active
+        rescheduleAllReminders()
 
         // Default tab
         if (savedInstanceState == null) load(HabitsFragment())
@@ -160,6 +164,19 @@ class MainActivity : AppCompatActivity() {
             .setMessage("You can enable notifications anytime in Settings to get reminders for hydration, habits, and events.")
             .setPositiveButton("Got it") { _, _ -> }
             .show()
+    }
+    
+    private fun rescheduleAllReminders() {
+        // Reschedule all event and weekly planner reminders in background
+        android.os.Handler(android.os.Looper.getMainLooper()).post {
+            try {
+                val scheduler = ReminderScheduler(this)
+                scheduler.rescheduleAllReminders()
+                android.util.Log.d("MainActivity", "All reminders rescheduled successfully")
+            } catch (e: Exception) {
+                android.util.Log.e("MainActivity", "Error rescheduling reminders: ${e.message}")
+            }
+        }
     }
     
     override fun onRequestPermissionsResult(

@@ -1,0 +1,304 @@
+package com.example.habbittrackerapp.notifications
+
+import android.app.AlarmManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.os.Build
+import android.util.Log
+import com.example.habbittrackerapp.data.EventReminder
+import com.example.habbittrackerapp.data.NotificationTiming
+import com.example.habbittrackerapp.data.ReminderStore
+import com.example.habbittrackerapp.data.WeeklyPlannerSlot
+import java.text.SimpleDateFormat
+import java.util.*
+
+class ReminderScheduler(private val context: Context) {
+    
+    private val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+    private val reminderStore = ReminderStore(context)
+    
+    companion object {
+        private const val TAG = "ReminderScheduler"
+        const val EXTRA_REMINDER_TYPE = "reminder_type"
+        const val EXTRA_REMINDER_ID = "reminder_id"
+        const val EXTRA_TIMING_INDEX = "timing_index"
+        const val TYPE_EVENT = "event"
+        const val TYPE_WEEKLY = "weekly"
+    }
+    
+    /**
+     * Schedule all reminders for an event
+     */
+    fun scheduleEventReminder(event: EventReminder) {
+        if (event.isCompleted) {
+            cancelEventReminder(event.id)
+            return
+        }
+        
+        val eventCalendar = getEventDateTime(event)
+        val now = Calendar.getInstance()
+        
+        // Schedule notification for each timing setting
+        event.notificationSettings.forEachIndexed { index, timing ->
+            val notificationTime = Calendar.getInstance().apply {
+                timeInMillis = eventCalendar.timeInMillis
+                add(Calendar.MINUTE, -timing.minutesBefore.toInt())
+            }
+            
+            // Only schedule if the notification time is in the future
+            if (notificationTime.timeInMillis > now.timeInMillis) {
+                scheduleExactAlarm(
+                    requestCode = getEventRequestCode(event.id, index),
+                    triggerTime = notificationTime.timeInMillis,
+                    intent = createEventReminderIntent(event.id, index)
+                )
+                
+                Log.d(TAG, "Scheduled event reminder: ${event.title} at ${notificationTime.time}")
+            }
+        }
+        
+        // If repeating, schedule the next occurrence
+        if (event.isRepeating && event.repeatType != com.example.habbittrackerapp.data.RepeatType.NONE) {
+            val nextOccurrence = getNextOccurrence(event)
+            if (nextOccurrence != null) {
+                scheduleEventReminder(nextOccurrence)
+            }
+        }
+    }
+    
+    /**
+     * Schedule all weekly planner slots
+     */
+    fun scheduleAllWeeklySlots() {
+        val slots = reminderStore.getWeeklySlots()
+        slots.forEach { slot ->
+            if (slot.isActive) {
+                scheduleWeeklySlot(slot)
+            }
+        }
+    }
+    
+    /**
+     * Schedule a single weekly planner slot (15 minutes before start time)
+     */
+    fun scheduleWeeklySlot(slot: WeeklyPlannerSlot) {
+        if (!slot.isActive) {
+            cancelWeeklySlot(slot.id)
+            return
+        }
+        
+        // Calculate next occurrence of this slot
+        val nextSlotTime = getNextWeeklySlotTime(slot)
+        
+        // Schedule notification 15 minutes before
+        val notificationTime = Calendar.getInstance().apply {
+            timeInMillis = nextSlotTime.timeInMillis
+            add(Calendar.MINUTE, -15)
+        }
+        
+        val now = Calendar.getInstance()
+        if (notificationTime.timeInMillis > now.timeInMillis) {
+            scheduleExactAlarm(
+                requestCode = getWeeklyRequestCode(slot.id),
+                triggerTime = notificationTime.timeInMillis,
+                intent = createWeeklyReminderIntent(slot.id)
+            )
+            
+            Log.d(TAG, "Scheduled weekly slot reminder: ${slot.title} at ${notificationTime.time}")
+        }
+    }
+    
+    /**
+     * Schedule an exact alarm with proper handling for Android 12+
+     */
+    private fun scheduleExactAlarm(requestCode: Int, triggerTime: Long, intent: Intent) {
+        val pendingIntent = PendingIntent.getBroadcast(
+            context,
+            requestCode,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                // Android 12+ requires exact alarm permission
+                if (alarmManager.canScheduleExactAlarms()) {
+                    alarmManager.setExactAndAllowWhileIdle(
+                        AlarmManager.RTC_WAKEUP,
+                        triggerTime,
+                        pendingIntent
+                    )
+                } else {
+                    // Fallback to inexact alarm
+                    alarmManager.setAndAllowWhileIdle(
+                        AlarmManager.RTC_WAKEUP,
+                        triggerTime,
+                        pendingIntent
+                    )
+                }
+            } else {
+                alarmManager.setExactAndAllowWhileIdle(
+                    AlarmManager.RTC_WAKEUP,
+                    triggerTime,
+                    pendingIntent
+                )
+            }
+        } catch (e: SecurityException) {
+            Log.e(TAG, "Failed to schedule exact alarm: ${e.message}")
+        }
+    }
+    
+    /**
+     * Cancel all reminders for an event
+     */
+    fun cancelEventReminder(eventId: String) {
+        // Cancel all possible timing notifications (max 8)
+        for (i in 0 until 8) {
+            val intent = createEventReminderIntent(eventId, i)
+            val pendingIntent = PendingIntent.getBroadcast(
+                context,
+                getEventRequestCode(eventId, i),
+                intent,
+                PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
+            )
+            pendingIntent?.let {
+                alarmManager.cancel(it)
+                it.cancel()
+            }
+        }
+    }
+    
+    /**
+     * Cancel a weekly slot reminder
+     */
+    fun cancelWeeklySlot(slotId: String) {
+        val intent = createWeeklyReminderIntent(slotId)
+        val pendingIntent = PendingIntent.getBroadcast(
+            context,
+            getWeeklyRequestCode(slotId),
+            intent,
+            PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
+        )
+        pendingIntent?.let {
+            alarmManager.cancel(it)
+            it.cancel()
+        }
+    }
+    
+    /**
+     * Reschedule all active reminders
+     */
+    fun rescheduleAllReminders() {
+        // Reschedule event reminders
+        val events = reminderStore.getEventReminders()
+        events.forEach { event ->
+            if (!event.isCompleted) {
+                scheduleEventReminder(event)
+            }
+        }
+        
+        // Reschedule weekly slots
+        scheduleAllWeeklySlots()
+    }
+    
+    /**
+     * Helper functions
+     */
+    private fun createEventReminderIntent(eventId: String, timingIndex: Int): Intent {
+        return Intent(context, ReminderBroadcastReceiver::class.java).apply {
+            action = "com.example.habbittrackerapp.EVENT_REMINDER"
+            putExtra(EXTRA_REMINDER_TYPE, TYPE_EVENT)
+            putExtra(EXTRA_REMINDER_ID, eventId)
+            putExtra(EXTRA_TIMING_INDEX, timingIndex)
+        }
+    }
+    
+    private fun createWeeklyReminderIntent(slotId: String): Intent {
+        return Intent(context, ReminderBroadcastReceiver::class.java).apply {
+            action = "com.example.habbittrackerapp.WEEKLY_REMINDER"
+            putExtra(EXTRA_REMINDER_TYPE, TYPE_WEEKLY)
+            putExtra(EXTRA_REMINDER_ID, slotId)
+        }
+    }
+    
+    private fun getEventRequestCode(eventId: String, timingIndex: Int): Int {
+        return (eventId.hashCode() + timingIndex * 1000).and(0x7FFFFFFF)
+    }
+    
+    private fun getWeeklyRequestCode(slotId: String): Int {
+        return slotId.hashCode().and(0x7FFFFFFF)
+    }
+    
+    private fun getEventDateTime(event: EventReminder): Calendar {
+        val calendar = Calendar.getInstance()
+        calendar.timeInMillis = event.date
+        
+        // Parse time (format: "14:30")
+        val timeParts = event.time.split(":")
+        if (timeParts.size == 2) {
+            calendar.set(Calendar.HOUR_OF_DAY, timeParts[0].toInt())
+            calendar.set(Calendar.MINUTE, timeParts[1].toInt())
+            calendar.set(Calendar.SECOND, 0)
+            calendar.set(Calendar.MILLISECOND, 0)
+        }
+        
+        return calendar
+    }
+    
+    private fun getNextWeeklySlotTime(slot: WeeklyPlannerSlot): Calendar {
+        val calendar = Calendar.getInstance()
+        val currentDayOfWeek = if (calendar.get(Calendar.DAY_OF_WEEK) == 1) 7 
+                               else calendar.get(Calendar.DAY_OF_WEEK) - 1
+        
+        // Parse start time (format: "14:00")
+        val timeParts = slot.startTime.split(":")
+        val hour = timeParts[0].toInt()
+        val minute = timeParts[1].toInt()
+        
+        // Calculate days until next occurrence
+        var daysUntil = slot.dayOfWeek - currentDayOfWeek
+        if (daysUntil < 0 || (daysUntil == 0 && 
+            (calendar.get(Calendar.HOUR_OF_DAY) * 60 + calendar.get(Calendar.MINUTE)) >= (hour * 60 + minute - 15))) {
+            daysUntil += 7 // Move to next week
+        }
+        
+        calendar.add(Calendar.DAY_OF_YEAR, daysUntil)
+        calendar.set(Calendar.HOUR_OF_DAY, hour)
+        calendar.set(Calendar.MINUTE, minute)
+        calendar.set(Calendar.SECOND, 0)
+        calendar.set(Calendar.MILLISECOND, 0)
+        
+        return calendar
+    }
+    
+    private fun getNextOccurrence(event: EventReminder): EventReminder? {
+        val currentDate = getEventDateTime(event)
+        val nextDate = Calendar.getInstance().apply {
+            timeInMillis = currentDate.timeInMillis
+        }
+        
+        when (event.repeatType) {
+            com.example.habbittrackerapp.data.RepeatType.DAILY -> {
+                nextDate.add(Calendar.DAY_OF_YEAR, 1)
+            }
+            com.example.habbittrackerapp.data.RepeatType.WEEKLY -> {
+                nextDate.add(Calendar.WEEK_OF_YEAR, 1)
+            }
+            com.example.habbittrackerapp.data.RepeatType.MONTHLY -> {
+                nextDate.add(Calendar.MONTH, 1)
+            }
+            com.example.habbittrackerapp.data.RepeatType.YEARLY -> {
+                nextDate.add(Calendar.YEAR, 1)
+            }
+            else -> return null
+        }
+        
+        return event.copy(
+            id = UUID.randomUUID().toString(),
+            date = nextDate.timeInMillis,
+            isCompleted = false
+        )
+    }
+}
+
