@@ -72,4 +72,37 @@
     
     <color name="reminder_shadow">#1A000000</color>
     <color name="reminder_border">#E8E6F2</color>
+    
+    <!-- Enhanced Habits Colors -->
+    <color name="habits_primary">#51CF66</color>           <!-- Fresh Green -->
+    <color name="habits_primary_light">#96F2A7</color>     <!-- Light Green -->
+    <color name="habits_primary_dark">#37B24D</color>      <!-- Deep Green -->
+    <color name="habits_accent">#FFD43B</color>            <!-- Golden Yellow -->
+    <color name="habits_streak">#FF8C42</color>            <!-- Warm Orange -->
+    <color name="habits_bg_start">#E7F9ED</color>          <!-- Very Light Green -->
+    <color name="habits_bg_end">#FFF9DB</color>            <!-- Very Light Yellow -->
+    
+    <!-- Enhanced Mood Colors -->
+    <color name="mood_primary">#748FFC</color>             <!-- Periwinkle Blue -->
+    <color name="mood_primary_light">#A5B8FC</color>       <!-- Light Purple -->
+    <color name="mood_awesome">#51CF66</color>             <!-- Green -->
+    <color name="mood_good">#4DABF7</color>                <!-- Blue -->
+    <color name="mood_okay">#FFB84D</color>                <!-- Orange -->
+    <color name="mood_bad">#FF8787</color>                 <!-- Coral Red -->
+    <color name="mood_terrible">#FF6B9D</color>            <!-- Pink -->
+    
+    <!-- Enhanced Hydration Colors -->
+    <color name="hydration_primary">#4DABF7</color>        <!-- Azure Blue -->
+    <color name="hydration_primary_light">#74C0FC</color>  <!-- Sky Blue -->
+    <color name="hydration_secondary">#3BC9DB</color>      <!-- Cyan -->
+    <color name="hydration_accent">#63E6BE</color>         <!-- Aqua Green -->
+    <color name="hydration_bg_start">#E3FAFC</color>       <!-- Very Light Cyan -->
+    <color name="hydration_bg_end">#E7F5FF</color>         <!-- Very Light Blue -->
+    
+    <!-- Enhanced Settings Colors -->
+    <color name="settings_primary">#A78BFA</color>         <!-- Soft Violet -->
+    <color name="settings_primary_light">#C4B5FD</color>   <!-- Light Lavender -->
+    <color name="settings_accent">#F472B6</color>          <!-- Rose Pink -->
+    <color name="settings_bg_start">#F3F0FF</color>        <!-- Very Light Purple -->
+    <color name="settings_bg_end">#FCE7F3</color>          <!-- Very Light Pink -->
 </resources>

@@ -4,7 +4,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/gradient_settings_background">
+    android:background="@drawable/gradient_settings_enhanced">
 
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
@@ -18,33 +18,38 @@
             android:orientation="vertical"
             android:padding="20dp">
 
-            <!-- Header -->
+            <!-- Enhanced Header -->
             <androidx.cardview.widget.CardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="20dp"
-                app:cardCornerRadius="24dp"
-                app:cardElevation="8dp"
-                app:cardBackgroundColor="#40FFFFFF">
+                app:cardCornerRadius="28dp"
+                app:cardElevation="0dp"
+                app:cardBackgroundColor="@android:color/transparent">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="24dp">
+                    android:padding="28dp"
+                    android:background="@drawable/bg_settings_header"
+                    android:elevation="8dp">
 
                     <TextView
                         android:text="⚙️ Settings"
-                        android:textSize="28sp"
+                        android:textSize="26sp"
                         android:textStyle="bold"
-                        android:textColor="@android:color/white"
+                        android:textColor="#FFFFFF"
+                        android:fontFamily="sans-serif-medium"
+                        android:letterSpacing="0.01"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"/>
 
                     <TextView
                         android:text="Customize your experience"
-                        android:textSize="16sp"
-                        android:textColor="#E6FFFFFF"
+                        android:textSize="14sp"
+                        android:textColor="#F0FFFFFF"
+                        android:alpha="0.9"
                         android:layout_marginTop="4dp"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"/>
@@ -53,13 +58,15 @@
 
             </androidx.cardview.widget.CardView>
 
-            <!-- Profile Section -->
+            <!-- Enhanced Profile Section -->
             <androidx.cardview.widget.CardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
-                app:cardCornerRadius="20dp"
-                app:cardElevation="6dp"
+                app:cardCornerRadius="24dp"
+                app:cardElevation="8dp"
+                app:strokeWidth="1dp"
+                app:strokeColor="#E8E8E8"
                 app:cardBackgroundColor="@android:color/white">
 
                 <LinearLayout
@@ -131,13 +138,15 @@
 
             </androidx.cardview.widget.CardView>
 
-            <!-- Reminders and Notifications Section -->
+            <!-- Enhanced Reminders and Notifications Section -->
             <androidx.cardview.widget.CardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
-                app:cardCornerRadius="20dp"
-                app:cardElevation="6dp"
+                app:cardCornerRadius="24dp"
+                app:cardElevation="8dp"
+                app:strokeWidth="1dp"
+                app:strokeColor="#E8E8E8"
                 app:cardBackgroundColor="@android:color/white">
 
                 <LinearLayout
@@ -470,8 +479,10 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
-                app:cardCornerRadius="20dp"
-                app:cardElevation="6dp"
+                app:cardCornerRadius="24dp"
+                app:cardElevation="8dp"
+                app:strokeWidth="1dp"
+                app:strokeColor="#E8E8E8"
                 app:cardBackgroundColor="@android:color/white">
 
                 <LinearLayout
@@ -603,8 +614,10 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
-                app:cardCornerRadius="20dp"
-                app:cardElevation="6dp"
+                app:cardCornerRadius="24dp"
+                app:cardElevation="8dp"
+                app:strokeWidth="1dp"
+                app:strokeColor="#E8E8E8"
                 app:cardBackgroundColor="@android:color/white">
 
                 <LinearLayout
@@ -721,8 +734,10 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
-                app:cardCornerRadius="20dp"
-                app:cardElevation="6dp"
+                app:cardCornerRadius="24dp"
+                app:cardElevation="8dp"
+                app:strokeWidth="1dp"
+                app:strokeColor="#E8E8E8"
                 app:cardBackgroundColor="@android:color/white">
 
                 <LinearLayout
@@ -859,8 +874,10 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
-                app:cardCornerRadius="20dp"
-                app:cardElevation="6dp"
+                app:cardCornerRadius="24dp"
+                app:cardElevation="8dp"
+                app:strokeWidth="1dp"
+                app:strokeColor="#E8E8E8"
                 app:cardBackgroundColor="@android:color/white">
 
                 <LinearLayout
@@ -962,8 +979,10 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
-                app:cardCornerRadius="20dp"
-                app:cardElevation="6dp"
+                app:cardCornerRadius="24dp"
+                app:cardElevation="8dp"
+                app:strokeWidth="1dp"
+                app:strokeColor="#E8E8E8"
                 app:cardBackgroundColor="@android:color/white">
 
                 <LinearLayout
@@ -1139,8 +1158,10 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
-                app:cardCornerRadius="20dp"
-                app:cardElevation="6dp"
+                app:cardCornerRadius="24dp"
+                app:cardElevation="8dp"
+                app:strokeWidth="1dp"
+                app:strokeColor="#E8E8E8"
                 app:cardBackgroundColor="@android:color/white">
 
                 <LinearLayout
