@@ -44,4 +44,32 @@
     <color name="gray_600">#6B7280</color>
     <color name="purple_500">#9C27B0</color>
     <color name="teal_200">#80CBC4</color>
+    
+    <!-- Modern Reminder Page Colors - Charming & Professional -->
+    <color name="reminder_primary">#8B7FD5</color>          <!-- Soft Purple -->
+    <color name="reminder_primary_light">#B8ADE8</color>    <!-- Light Lavender -->
+    <color name="reminder_primary_dark">#6B5FBE</color>     <!-- Deep Purple -->
+    
+    <color name="reminder_accent">#FF9A9E</color>           <!-- Soft Coral -->
+    <color name="reminder_accent_light">#FFC3C6</color>     <!-- Light Peach -->
+    
+    <color name="reminder_secondary">#A8E6CF</color>        <!-- Mint Green -->
+    <color name="reminder_secondary_light">#D4F1E8</color>  <!-- Pale Mint -->
+    
+    <color name="reminder_warning">#FFD97D</color>          <!-- Warm Yellow -->
+    <color name="reminder_info">#88C1FF</color>             <!-- Sky Blue -->
+    
+    <color name="reminder_card_bg">#FFFFFF</color>
+    <color name="reminder_bg">#F8F7FF</color>               <!-- Very Light Purple -->
+    <color name="reminder_surface">#FEFEFE</color>
+    
+    <color name="reminder_text_primary">#2D2A4A</color>
+    <color name="reminder_text_secondary">#7A7A9D</color>
+    <color name="reminder_text_light">#A5A5BA</color>
+    
+    <color name="reminder_gradient_start">#667eea</color>
+    <color name="reminder_gradient_end">#764ba2</color>
+    
+    <color name="reminder_shadow">#1A000000</color>
+    <color name="reminder_border">#E8E6F2</color>
 </resources>
