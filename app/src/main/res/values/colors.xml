@@ -44,4 +44,65 @@
     <color name="gray_600">#6B7280</color>
     <color name="purple_500">#9C27B0</color>
     <color name="teal_200">#80CBC4</color>
+    
+    <!-- Modern Reminder Page Colors - Charming & Professional -->
+    <color name="reminder_primary">#8B7FD5</color>          <!-- Soft Purple -->
+    <color name="reminder_primary_light">#B8ADE8</color>    <!-- Light Lavender -->
+    <color name="reminder_primary_dark">#6B5FBE</color>     <!-- Deep Purple -->
+    
+    <color name="reminder_accent">#FF9A9E</color>           <!-- Soft Coral -->
+    <color name="reminder_accent_light">#FFC3C6</color>     <!-- Light Peach -->
+    
+    <color name="reminder_secondary">#A8E6CF</color>        <!-- Mint Green -->
+    <color name="reminder_secondary_light">#D4F1E8</color>  <!-- Pale Mint -->
+    
+    <color name="reminder_warning">#FFD97D</color>          <!-- Warm Yellow -->
+    <color name="reminder_info">#88C1FF</color>             <!-- Sky Blue -->
+    
+    <color name="reminder_card_bg">#FFFFFF</color>
+    <color name="reminder_bg">#F8F7FF</color>               <!-- Very Light Purple -->
+    <color name="reminder_surface">#FEFEFE</color>
+    
+    <color name="reminder_text_primary">#2D2A4A</color>
+    <color name="reminder_text_secondary">#7A7A9D</color>
+    <color name="reminder_text_light">#A5A5BA</color>
+    
+    <color name="reminder_gradient_start">#667eea</color>
+    <color name="reminder_gradient_end">#764ba2</color>
+    
+    <color name="reminder_shadow">#1A000000</color>
+    <color name="reminder_border">#E8E6F2</color>
+    
+    <!-- Enhanced Habits Colors -->
+    <color name="habits_primary">#51CF66</color>           <!-- Fresh Green -->
+    <color name="habits_primary_light">#96F2A7</color>     <!-- Light Green -->
+    <color name="habits_primary_dark">#37B24D</color>      <!-- Deep Green -->
+    <color name="habits_accent">#FFD43B</color>            <!-- Golden Yellow -->
+    <color name="habits_streak">#FF8C42</color>            <!-- Warm Orange -->
+    <color name="habits_bg_start">#E7F9ED</color>          <!-- Very Light Green -->
+    <color name="habits_bg_end">#FFF9DB</color>            <!-- Very Light Yellow -->
+    
+    <!-- Enhanced Mood Colors -->
+    <color name="mood_primary">#748FFC</color>             <!-- Periwinkle Blue -->
+    <color name="mood_primary_light">#A5B8FC</color>       <!-- Light Purple -->
+    <color name="mood_awesome">#51CF66</color>             <!-- Green -->
+    <color name="mood_good">#4DABF7</color>                <!-- Blue -->
+    <color name="mood_okay">#FFB84D</color>                <!-- Orange -->
+    <color name="mood_bad">#FF8787</color>                 <!-- Coral Red -->
+    <color name="mood_terrible">#FF6B9D</color>            <!-- Pink -->
+    
+    <!-- Enhanced Hydration Colors -->
+    <color name="hydration_primary">#4DABF7</color>        <!-- Azure Blue -->
+    <color name="hydration_primary_light">#74C0FC</color>  <!-- Sky Blue -->
+    <color name="hydration_secondary">#3BC9DB</color>      <!-- Cyan -->
+    <color name="hydration_accent">#63E6BE</color>         <!-- Aqua Green -->
+    <color name="hydration_bg_start">#E3FAFC</color>       <!-- Very Light Cyan -->
+    <color name="hydration_bg_end">#E7F5FF</color>         <!-- Very Light Blue -->
+    
+    <!-- Enhanced Settings Colors -->
+    <color name="settings_primary">#A78BFA</color>         <!-- Soft Violet -->
+    <color name="settings_primary_light">#C4B5FD</color>   <!-- Light Lavender -->
+    <color name="settings_accent">#F472B6</color>          <!-- Rose Pink -->
+    <color name="settings_bg_start">#F3F0FF</color>        <!-- Very Light Purple -->
+    <color name="settings_bg_end">#FCE7F3</color>          <!-- Very Light Pink -->
 </resources>

@@ -16,26 +16,26 @@ class HabitsAdapter(
     private val onEdit: (Habit) -> Unit,
     private val onDelete: (Habit) -> Unit,
     private val onPlusOne: (Habit) -> Unit,
-    private val onInlineAdd: (title: String, target: Int?) -> Unit,
+    private val onAddHabitClick: () -> Unit,
     private val onStartDrag: (RecyclerView.ViewHolder) -> Unit,
-    private val onMinusOne: (Habit) -> Unit    // NEW
+    private val onMinusOne: (Habit) -> Unit
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
     private val items = mutableListOf<Habit>()
 
     companion object {
-        private const val TYPE_INLINE_ADD = 0
+        private const val TYPE_ADD_BUTTON = 0
         private const val TYPE_ITEM = 1
     }
 
     override fun getItemViewType(position: Int): Int =
-        if (position == 0) TYPE_INLINE_ADD else TYPE_ITEM
+        if (position == 0) TYPE_ADD_BUTTON else TYPE_ITEM
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         val inf = LayoutInflater.from(parent.context)
-        return if (viewType == TYPE_INLINE_ADD) {
-            val v = inf.inflate(R.layout.row_habit_add_inline, parent, false)
-            InlineVH(v)
+        return if (viewType == TYPE_ADD_BUTTON) {
+            val v = inf.inflate(R.layout.card_add_habit_button, parent, false)
+            AddButtonVH(v)
         } else {
             val v = inf.inflate(R.layout.item_habit_modern, parent, false)
             ItemVH(v)
@@ -52,13 +52,9 @@ class HabitsAdapter(
     }
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-        if (holder is InlineVH) {
-            holder.btn.setOnClickListener {
-                val title = holder.title.text.toString().trim()
-                val target = holder.target.text.toString().trim().toIntOrNull()
-                onInlineAdd(title, target)
-                holder.title.setText("")
-                holder.target.setText("")
+        if (holder is AddButtonVH) {
+            holder.card.setOnClickListener {
+                onAddHabitClick()
             }
         } else if (holder is ItemVH) {
             val item = items[position - 1]
@@ -177,10 +173,8 @@ class HabitsAdapter(
 
     fun current(): List<Habit> = items.toList()
 
-    inner class InlineVH(v: View) : RecyclerView.ViewHolder(v) {
-        val title: EditText = v.findViewById(R.id.etNewTitle)
-        val target: EditText = v.findViewById(R.id.etNewTarget)
-        val btn: Button = v.findViewById(R.id.btnAddInline)
+    inner class AddButtonVH(v: View) : RecyclerView.ViewHolder(v) {
+        val card: View = v.findViewById(R.id.cardAddHabit)
     }
 
     inner class ItemVH(v: View) : RecyclerView.ViewHolder(v) {

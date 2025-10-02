@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="@color/reminder_primary_light">
+    <item android:id="@android:id/background">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/reminder_card_bg"/>
+            <corners android:radius="24dp"/>
+        </shape>
+    </item>
+</ripple>
+
+
