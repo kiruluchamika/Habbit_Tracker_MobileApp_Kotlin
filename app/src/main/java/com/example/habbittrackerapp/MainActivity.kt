@@ -120,39 +120,105 @@ class MainActivity : AppCompatActivity(), SummaryFragment.SummaryNavigationListe
     }
 
     private fun showQuickActions() {
+        // Animate FAB rotation
+        fabAdd.animate()
+            .rotation(135f)
+            .setDuration(200)
+            .start()
+        
         val dialog = BottomSheetDialog(this)
         val v = layoutInflater.inflate(R.layout.sheet_quick_actions, null)
         
-        v.findViewById<View>(R.id.actionAddHabit).setOnClickListener {
-            dialog.dismiss()
-            load(HabitsFragment())
-            bottomNav.selectedItemId = R.id.nav_habits
-            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
-                (currentFragment() as? HabitsFragment)?.openAddHabitDialog()
-            }, 300)
+        // Set up click listeners with animations
+        v.findViewById<View>(R.id.actionAddHabit).setOnClickListener { view ->
+            animateActionCard(view) {
+                dialog.dismiss()
+                load(HabitsFragment())
+                bottomNav.selectedItemId = R.id.nav_habits
+                android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                    (currentFragment() as? HabitsFragment)?.openAddHabitDialog()
+                }, 300)
+            }
         }
         
-        v.findViewById<View>(R.id.actionSummary).setOnClickListener {
-            dialog.dismiss()
-            load(SummaryFragment())
+        v.findViewById<View>(R.id.actionSummary).setOnClickListener { view ->
+            animateActionCard(view) {
+                dialog.dismiss()
+                load(SummaryFragment())
+            }
         }
         
-        v.findViewById<View>(R.id.actionAdd250).setOnClickListener {
-            dialog.dismiss()
-            load(ModernHydrationFragment())
-            bottomNav.selectedItemId = R.id.nav_hydration
-            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
-                (currentFragment() as? ModernHydrationFragment)?.addWater(250)
-            }, 300)
+        v.findViewById<View>(R.id.actionAdd250).setOnClickListener { view ->
+            animateActionCard(view) {
+                dialog.dismiss()
+                load(ModernHydrationFragment())
+                bottomNav.selectedItemId = R.id.nav_hydration
+                android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                    (currentFragment() as? ModernHydrationFragment)?.addWater(250)
+                }, 300)
+            }
         }
         
-        v.findViewById<View>(R.id.actionReminders).setOnClickListener {
-            dialog.dismiss()
-            navigateToReminders()
+        v.findViewById<View>(R.id.actionReminders).setOnClickListener { view ->
+            animateActionCard(view) {
+                dialog.dismiss()
+                navigateToReminders()
+            }
         }
         
         dialog.setContentView(v)
+        dialog.setOnDismissListener {
+            // Rotate FAB back when dialog closes
+            fabAdd.animate()
+                .rotation(0f)
+                .setDuration(200)
+                .start()
+        }
         dialog.show()
+        
+        // Animate cards entrance
+        animateQuickActionCards(v)
+    }
+    
+    private fun animateActionCard(view: View, onComplete: () -> Unit) {
+        view.animate()
+            .scaleX(0.95f)
+            .scaleY(0.95f)
+            .setDuration(100)
+            .withEndAction {
+                view.animate()
+                    .scaleX(1f)
+                    .scaleY(1f)
+                    .setDuration(100)
+                    .start()
+                android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                    onComplete()
+                }, 100)
+            }
+            .start()
+    }
+    
+    private fun animateQuickActionCards(view: View) {
+        val cards = listOf(
+            view.findViewById<View>(R.id.actionAddHabit),
+            view.findViewById<View>(R.id.actionAdd250),
+            view.findViewById<View>(R.id.actionSummary),
+            view.findViewById<View>(R.id.actionReminders)
+        )
+        
+        cards.forEachIndexed { index, card ->
+            card?.let {
+                it.alpha = 0f
+                it.translationY = 50f
+                it.animate()
+                    .alpha(1f)
+                    .translationY(0f)
+                    .setDuration(300)
+                    .setStartDelay((index * 50).toLong())
+                    .setInterpolator(android.view.animation.DecelerateInterpolator())
+                    .start()
+            }
+        }
     }
 
     private fun currentFragment(): Fragment? =
