@@ -16,6 +16,7 @@ import com.example.habbittrackerapp.data.Habit
 import com.example.habbittrackerapp.data.Prefs
 import com.example.habbittrackerapp.auth.AuthManager
 import com.example.habbittrackerapp.ui.reminders.RemindersFragment
+import com.example.habbittrackerapp.widget.WidgetUpdateHelper
 import com.google.android.material.snackbar.Snackbar
 import java.text.SimpleDateFormat
 import java.util.*
@@ -218,6 +219,9 @@ class HabitsFragment : Fragment(R.layout.fragment_habits) {
                 prefs.addXp(10)
             }
             saveFromItemsAndRefresh()
+            
+            // Update widget in real-time
+            WidgetUpdateHelper.updateAllWidgets(requireContext())
         }
     }
 
@@ -249,6 +253,9 @@ class HabitsFragment : Fragment(R.layout.fragment_habits) {
             }
         }
         saveFromItemsAndRefresh()
+        
+        // Update widget in real-time
+        WidgetUpdateHelper.updateAllWidgets(requireContext())
 
         if (fromSwipe) {
             Snackbar.make(requireView(), if (checked) "Marked done" else "Marked undone", Snackbar.LENGTH_SHORT)
@@ -284,14 +291,26 @@ class HabitsFragment : Fragment(R.layout.fragment_habits) {
         }
         prefs.addXp(10)
         saveFromItemsAndRefresh()
+        
+        // Update widget in real-time
+        WidgetUpdateHelper.updateAllWidgets(requireContext())
     }
 
     private fun resetAll() {
         val before = items.map { it.copy() }
         items.forEach { it.doneToday = false; it.countToday = 0 }
         saveFromItemsAndRefresh()
+        
+        // Update widget in real-time
+        WidgetUpdateHelper.updateAllWidgets(requireContext())
+        
         Snackbar.make(requireView(), "Reset all", Snackbar.LENGTH_LONG)
-            .setAction("UNDO") { items.clear(); items.addAll(before); saveFromItemsAndRefresh() }
+            .setAction("UNDO") { 
+                items.clear()
+                items.addAll(before)
+                saveFromItemsAndRefresh()
+                WidgetUpdateHelper.updateAllWidgets(requireContext())
+            }
             .show()
     }
 
