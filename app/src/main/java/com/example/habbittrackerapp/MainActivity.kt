@@ -251,4 +251,8 @@ class MainActivity : AppCompatActivity(), SummaryFragment.SummaryNavigationListe
         load(ModernHydrationFragment())
         bottomNav.selectedItemId = R.id.nav_hydration
     }
+    
+    override fun onNavigateToReminders() {
+        navigateToReminders()
+    }
 }

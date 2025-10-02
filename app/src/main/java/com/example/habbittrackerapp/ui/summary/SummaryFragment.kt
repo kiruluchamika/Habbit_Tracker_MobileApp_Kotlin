@@ -210,6 +210,13 @@ class SummaryFragment : Fragment(R.layout.fragment_summary) {
     }
     
     private fun setupCardClicks(view: View) {
+        // Reminder button click with animation
+        view.findViewById<MaterialCardView>(R.id.btnReminders)?.setOnClickListener { button ->
+            animateButtonClick(button) {
+                navigateToReminders()
+            }
+        }
+        
         // Habits card click with animation
         view.findViewById<MaterialCardView>(R.id.cardHabitsSummary)?.setOnClickListener { card ->
             animateCardClick(card) {
@@ -296,6 +303,23 @@ class SummaryFragment : Fragment(R.layout.fragment_summary) {
         }
     }
     
+    private fun animateButtonClick(view: View, onComplete: () -> Unit) {
+        // Pulse animation for button
+        val scaleX = ObjectAnimator.ofFloat(view, "scaleX", 1f, 0.9f, 1.1f, 1f)
+        val scaleY = ObjectAnimator.ofFloat(view, "scaleY", 1f, 0.9f, 1.1f, 1f)
+        
+        val pulseAnimation = AnimatorSet().apply {
+            playTogether(scaleX, scaleY)
+            duration = 300
+            interpolator = OvershootInterpolator()
+        }
+        
+        pulseAnimation.start()
+        Handler(Looper.getMainLooper()).postDelayed({
+            onComplete()
+        }, 200)
+    }
+    
     private fun navigateToHabits() {
         (activity as? SummaryNavigationListener)?.onNavigateToHabits()
     }
@@ -308,11 +332,16 @@ class SummaryFragment : Fragment(R.layout.fragment_summary) {
         (activity as? SummaryNavigationListener)?.onNavigateToHydration()
     }
     
+    private fun navigateToReminders() {
+        (activity as? SummaryNavigationListener)?.onNavigateToReminders()
+    }
+    
     // Interface for navigation
     interface SummaryNavigationListener {
         fun onNavigateToHabits()
         fun onNavigateToMood()
         fun onNavigateToHydration()
+        fun onNavigateToReminders()
     }
 }
 
