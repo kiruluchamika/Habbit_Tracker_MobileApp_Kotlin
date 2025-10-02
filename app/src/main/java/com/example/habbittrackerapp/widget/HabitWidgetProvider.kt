@@ -98,6 +98,12 @@ class HabitWidgetProvider : AppWidgetProvider() {
             R.id.habit_3_container
         )
         
+        val habitEmojis = listOf(
+            R.id.habit_1_emoji,
+            R.id.habit_2_emoji,
+            R.id.habit_3_emoji
+        )
+        
         val habitNames = listOf(
             R.id.habit_1_name,
             R.id.habit_2_name,
@@ -117,6 +123,10 @@ class HabitWidgetProvider : AppWidgetProvider() {
                 // Show habit container
                 views.setViewVisibility(habitViews[i], android.view.View.VISIBLE)
                 
+                // Set habit emoji based on title
+                val emoji = getHabitEmoji(habit.title)
+                views.setTextViewText(habitEmojis[i], emoji)
+                
                 // Set habit name
                 views.setTextViewText(habitNames[i], habit.title)
                 
@@ -129,7 +139,8 @@ class HabitWidgetProvider : AppWidgetProvider() {
                 
                 if (isCompleted) {
                     views.setTextViewText(habitButtons[i], "✓")
-                    views.setInt(habitButtons[i], "setBackgroundResource", R.drawable.widget_button_completed)
+                    views.setInt(habitButtons[i], "setBackgroundResource", R.drawable.widget_button_modern_completed)
+                    views.setTextColor(habitButtons[i], android.graphics.Color.WHITE)
                 } else {
                     val displayText = if (habit.target != null) {
                         "${habit.countToday}/${habit.target}"
@@ -137,7 +148,8 @@ class HabitWidgetProvider : AppWidgetProvider() {
                         "○"
                     }
                     views.setTextViewText(habitButtons[i], displayText)
-                    views.setInt(habitButtons[i], "setBackgroundResource", R.drawable.widget_button_pending)
+                    views.setInt(habitButtons[i], "setBackgroundResource", R.drawable.widget_button_modern_pending)
+                    views.setTextColor(habitButtons[i], android.graphics.Color.parseColor("#757575"))
                 }
                 
                 // Set up click listener for habit completion
@@ -156,6 +168,24 @@ class HabitWidgetProvider : AppWidgetProvider() {
         // Hide unused habit containers
         for (i in habits.size until habitViews.size) {
             views.setViewVisibility(habitViews[i], android.view.View.GONE)
+        }
+    }
+    
+    private fun getHabitEmoji(title: String): String {
+        return when {
+            title.contains("water", ignoreCase = true) || title.contains("drink", ignoreCase = true) -> "💧"
+            title.contains("exercise", ignoreCase = true) || title.contains("workout", ignoreCase = true) -> "💪"
+            title.contains("read", ignoreCase = true) || title.contains("book", ignoreCase = true) -> "📚"
+            title.contains("sleep", ignoreCase = true) || title.contains("bed", ignoreCase = true) -> "😴"
+            title.contains("meditat", ignoreCase = true) -> "🧘"
+            title.contains("walk", ignoreCase = true) -> "🚶"
+            title.contains("run", ignoreCase = true) -> "🏃"
+            title.contains("eat", ignoreCase = true) || title.contains("food", ignoreCase = true) || title.contains("fruit", ignoreCase = true) -> "🍎"
+            title.contains("study", ignoreCase = true) -> "📖"
+            title.contains("write", ignoreCase = true) -> "✍️"
+            title.contains("music", ignoreCase = true) -> "🎵"
+            title.contains("clean", ignoreCase = true) -> "🧹"
+            else -> "⭐"
         }
     }
     
