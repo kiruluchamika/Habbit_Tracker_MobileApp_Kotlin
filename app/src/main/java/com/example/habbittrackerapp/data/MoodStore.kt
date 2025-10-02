@@ -120,4 +120,15 @@ class MoodStore(ctx: Context) {
 
     fun entriesForWeek(all: List<MoodEntry>, start: String, end: String): List<MoodEntry> =
         all.filter { it.date >= start && it.date <= end }
+    
+    // -------- Summary helpers --------
+    fun getTodayMood(): MoodEntry? {
+        val todayKey = dayKey()
+        return load().firstOrNull { it.date == todayKey }
+    }
+    
+    fun getThisWeekEntries(): List<MoodEntry> {
+        val (start, end) = weekRange()
+        return entriesForWeek(load(), start, end)
+    }
 }

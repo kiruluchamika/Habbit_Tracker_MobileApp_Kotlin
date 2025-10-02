@@ -145,10 +145,32 @@ class NotificationHelper(private val context: Context) {
         val formattedDate = dateFormat.format(Date(event.date))
         
         val title = "${event.emoji} ${event.title}"
-        val message = if (event.description.isNotBlank()) {
-            "${event.description}\n📅 $formattedDate"
-        } else {
-            "📅 $formattedDate"
+        
+        // Calculate time until event
+        val calendar = java.util.Calendar.getInstance().apply {
+            timeInMillis = event.date
+            val timeParts = event.time.split(":")
+            set(java.util.Calendar.HOUR_OF_DAY, timeParts[0].toInt())
+            set(java.util.Calendar.MINUTE, timeParts[1].toInt())
+        }
+        val now = System.currentTimeMillis()
+        val minutesUntil = ((calendar.timeInMillis - now) / (1000 * 60)).toInt()
+        
+        val timeUntilText = when {
+            minutesUntil < 0 -> "Event has started!"
+            minutesUntil < 60 -> "In $minutesUntil minutes"
+            minutesUntil < 1440 -> "In ${minutesUntil / 60} hours"
+            else -> "In ${minutesUntil / 1440} days"
+        }
+        
+        val repeatText = if (event.isRepeating) " • Repeats ${event.repeatType.displayName}" else ""
+        
+        val message = buildString {
+            append("⏰ $timeUntilText$repeatText\n")
+            append("📅 $formattedDate")
+            if (event.description.isNotBlank()) {
+                append("\n${event.description}")
+            }
         }
         
         val intent = Intent(context, MainActivity::class.java).apply {
@@ -171,6 +193,8 @@ class NotificationHelper(private val context: Context) {
             .setAutoCancel(true)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_EVENT)
+            .setVibrate(longArrayOf(0, 500, 200, 500))
+            .setDefaults(NotificationCompat.DEFAULT_SOUND)
             .build()
         
         notificationManager.notify(NOTIFICATION_EVENT_BASE + event.id.hashCode(), notification)
@@ -180,11 +204,15 @@ class NotificationHelper(private val context: Context) {
         val dayNames = arrayOf("Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday")
         val dayName = dayNames[slot.dayOfWeek - 1]
         
-        val title = "${slot.emoji} ${slot.title}"
-        val message = if (slot.description.isNotBlank()) {
-            "${slot.description}\n📅 $dayName ${slot.startTime}-${slot.endTime}"
-        } else {
-            "📅 $dayName ${slot.startTime}-${slot.endTime}"
+        val title = "${slot.emoji} Starting in 15 minutes!"
+        val subtitle = slot.title
+        
+        val message = buildString {
+            append("📅 $dayName ${slot.startTime}-${slot.endTime}\n")
+            append("🏷️ ${slot.category.displayName}")
+            if (slot.description.isNotBlank()) {
+                append("\n${slot.description}")
+            }
         }
         
         val intent = Intent(context, MainActivity::class.java).apply {
@@ -201,12 +229,18 @@ class NotificationHelper(private val context: Context) {
         val notification = NotificationCompat.Builder(context, CHANNEL_WEEKLY)
             .setSmallIcon(R.drawable.ic_calendar)
             .setContentTitle(title)
-            .setContentText(message)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(message))
+            .setContentText(subtitle)
+            .setSubText(slot.category.displayName)
+            .setStyle(NotificationCompat.BigTextStyle()
+                .bigText(message)
+                .setBigContentTitle(title)
+                .setSummaryText(subtitle))
             .setContentIntent(pendingIntent)
             .setAutoCancel(true)
-            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setVibrate(longArrayOf(0, 300, 200, 300))
+            .setDefaults(NotificationCompat.DEFAULT_SOUND)
             .build()
         
         notificationManager.notify(NOTIFICATION_WEEKLY_BASE + slot.id.hashCode(), notification)
