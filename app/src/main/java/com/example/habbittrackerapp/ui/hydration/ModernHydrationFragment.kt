@@ -19,6 +19,7 @@ import com.example.habbittrackerapp.data.SettingsStore
 import com.example.habbittrackerapp.data.AppSettings
 import com.example.habbittrackerapp.auth.AuthManager
 import com.example.habbittrackerapp.hydration.HydrationReminderWorker
+import com.example.habbittrackerapp.widget.WidgetUpdateHelper
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.TextInputEditText
 import androidx.appcompat.widget.SwitchCompat
@@ -181,6 +182,9 @@ class ModernHydrationFragment : Fragment(R.layout.fragment_hydration_modern) {
         val entry = HydrationEntry(amount = amount)
         store.saveEntry(entry)
         refreshUI()
+        
+        // Update widget in real-time
+        WidgetUpdateHelper.updateAllWidgets(requireContext())
         
         // Show achievement if goal reached
         val settings = store.loadSettings()

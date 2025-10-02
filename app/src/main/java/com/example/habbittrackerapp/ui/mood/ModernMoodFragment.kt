@@ -16,6 +16,7 @@ import com.example.habbittrackerapp.R
 import com.example.habbittrackerapp.data.MoodEntry
 import com.example.habbittrackerapp.data.MoodStore
 import com.example.habbittrackerapp.auth.AuthManager
+import com.example.habbittrackerapp.widget.WidgetUpdateHelper
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.floatingactionbutton.FloatingActionButton
@@ -399,6 +400,9 @@ class ModernMoodFragment : Fragment(R.layout.fragment_mood_modern) {
         store.save(entries)
         updateUI()
         
+        // Update widget in real-time
+        WidgetUpdateHelper.updateAllWidgets(requireContext())
+        
         // Animate new entry appearance
         rvMoodEntries.scrollToPosition(0)
     }
@@ -409,6 +413,9 @@ class ModernMoodFragment : Fragment(R.layout.fragment_mood_modern) {
             entries[index] = new.copy(id = existing.id)
             store.save(entries)
             updateUI()
+            
+            // Update widget in real-time
+            WidgetUpdateHelper.updateAllWidgets(requireContext())
         }
     }
 
