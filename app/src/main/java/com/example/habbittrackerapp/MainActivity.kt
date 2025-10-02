@@ -19,12 +19,13 @@ import com.example.habbittrackerapp.ui.hydration.ModernHydrationFragment
 import com.example.habbittrackerapp.ui.mood.ModernMoodFragment
 import com.example.habbittrackerapp.ui.reminders.RemindersFragment
 import com.example.habbittrackerapp.ui.settings.ModernSettingsFragment
+import com.example.habbittrackerapp.ui.summary.SummaryFragment
 import com.google.android.material.bottomappbar.BottomAppBar
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 
-class MainActivity : AppCompatActivity() {
+class MainActivity : AppCompatActivity(), SummaryFragment.SummaryNavigationListener {
 
     private lateinit var bottomNav: BottomNavigationView
     private lateinit var fabAdd: FloatingActionButton
@@ -59,8 +60,8 @@ class MainActivity : AppCompatActivity() {
         // Reschedule all reminders to ensure they're active
         rescheduleAllReminders()
 
-        // Default tab
-        if (savedInstanceState == null) load(HabitsFragment())
+        // Default tab - Show Summary first
+        if (savedInstanceState == null) load(SummaryFragment())
 
         bottomNav.setOnItemSelectedListener { item ->
             when (item.itemId) {
@@ -107,20 +108,39 @@ class MainActivity : AppCompatActivity() {
     private fun showQuickActions() {
         val dialog = BottomSheetDialog(this)
         val v = layoutInflater.inflate(R.layout.sheet_quick_actions, null)
+        
         v.findViewById<View>(R.id.actionAddHabit).setOnClickListener {
-            dialog.dismiss(); (currentFragment() as? HabitsFragment)?.openAddHabitDialog()
-        }
-        v.findViewById<View>(R.id.actionLogMood).setOnClickListener {
             dialog.dismiss()
-            // Modern mood fragment handles mood selection differently
+            load(HabitsFragment())
+            bottomNav.selectedItemId = R.id.nav_habits
+            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                (currentFragment() as? HabitsFragment)?.openAddHabitDialog()
+            }, 300)
         }
+        
+        v.findViewById<View>(R.id.actionSummary).setOnClickListener {
+            dialog.dismiss()
+            load(SummaryFragment())
+            bottomNav.menu.findItem(R.id.nav_habits)?.isChecked = false
+            bottomNav.menu.findItem(R.id.nav_mood)?.isChecked = false
+            bottomNav.menu.findItem(R.id.nav_hydration)?.isChecked = false
+            bottomNav.menu.findItem(R.id.nav_settings)?.isChecked = false
+        }
+        
         v.findViewById<View>(R.id.actionAdd250).setOnClickListener {
-            dialog.dismiss(); (currentFragment() as? ModernHydrationFragment)?.addWater(250)
+            dialog.dismiss()
+            load(ModernHydrationFragment())
+            bottomNav.selectedItemId = R.id.nav_hydration
+            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                (currentFragment() as? ModernHydrationFragment)?.addWater(250)
+            }, 300)
         }
+        
         v.findViewById<View>(R.id.actionReminders).setOnClickListener {
             dialog.dismiss()
             navigateToReminders()
         }
+        
         dialog.setContentView(v)
         dialog.show()
     }
@@ -204,5 +224,21 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+    
+    // SummaryFragment.SummaryNavigationListener implementation
+    override fun onNavigateToHabits() {
+        load(HabitsFragment())
+        bottomNav.selectedItemId = R.id.nav_habits
+    }
+    
+    override fun onNavigateToMood() {
+        load(ModernMoodFragment())
+        bottomNav.selectedItemId = R.id.nav_mood
+    }
+    
+    override fun onNavigateToHydration() {
+        load(ModernHydrationFragment())
+        bottomNav.selectedItemId = R.id.nav_hydration
     }
 }
