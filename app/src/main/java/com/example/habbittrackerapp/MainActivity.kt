@@ -29,6 +29,8 @@ class MainActivity : AppCompatActivity(), SummaryFragment.SummaryNavigationListe
 
     private lateinit var bottomNav: BottomNavigationView
     private lateinit var fabAdd: FloatingActionButton
+    private lateinit var neonRingInner: View
+    private lateinit var neonRingOuter: View
     private lateinit var auth: AuthManager
     private lateinit var notificationPermissionManager: NotificationPermissionManager
     private lateinit var notificationHelper: NotificationHelper
@@ -49,6 +51,8 @@ class MainActivity : AppCompatActivity(), SummaryFragment.SummaryNavigationListe
 
         bottomNav = findViewById(R.id.bottomNav)
         fabAdd = findViewById(R.id.fabAdd)
+        neonRingInner = findViewById(R.id.neonRingInner)
+        neonRingOuter = findViewById(R.id.neonRingOuter)
         
         // Initialize notification components
         notificationPermissionManager = NotificationPermissionManager(this)
@@ -77,6 +81,9 @@ class MainActivity : AppCompatActivity(), SummaryFragment.SummaryNavigationListe
         
         // Request notification permission for Android 13+
         requestNotificationPermission()
+        
+        // Start breathing animation for neon rings
+        startNeonBreathingAnimation()
     }
     
     private fun requestNotificationPermission() {
@@ -320,5 +327,105 @@ class MainActivity : AppCompatActivity(), SummaryFragment.SummaryNavigationListe
     
     override fun onNavigateToReminders() {
         navigateToReminders()
+    }
+    
+    private fun startNeonBreathingAnimation() {
+        // App theme colors for the neon ring
+        val colors = intArrayOf(
+            android.graphics.Color.parseColor("#00BFA5"), // Habits green
+            android.graphics.Color.parseColor("#03A9F4"), // Hydration blue
+            android.graphics.Color.parseColor("#E91E63"), // Mood pink
+            android.graphics.Color.parseColor("#7B1FA2"), // Summary purple
+            android.graphics.Color.parseColor("#667eea")  // Accent purple
+        )
+        
+        // Color transition animation for inner ring
+        val innerColorAnimator = android.animation.ValueAnimator.ofObject(
+            android.animation.ArgbEvaluator(),
+            *colors.toTypedArray()
+        ).apply {
+            duration = 10000 // 10 seconds to cycle through all colors
+            repeatCount = android.animation.ValueAnimator.INFINITE
+            repeatMode = android.animation.ValueAnimator.RESTART
+            addUpdateListener { animator ->
+                val color = animator.animatedValue as Int
+                neonRingInner.background.setTint(color)
+            }
+        }
+        
+        // Color transition animation for outer ring (offset for depth)
+        val outerColorAnimator = android.animation.ValueAnimator.ofObject(
+            android.animation.ArgbEvaluator(),
+            *colors.toTypedArray()
+        ).apply {
+            duration = 10000
+            repeatCount = android.animation.ValueAnimator.INFINITE
+            repeatMode = android.animation.ValueAnimator.RESTART
+            startDelay = 500 // Offset by 500ms for depth effect
+            addUpdateListener { animator ->
+                val color = animator.animatedValue as Int
+                neonRingOuter.background.setTint(color)
+            }
+        }
+        
+        // Inner ring breathing animation
+        val innerScaleX = android.animation.ObjectAnimator.ofFloat(neonRingInner, "scaleX", 1f, 1.15f, 1f).apply {
+            duration = 2000
+            repeatCount = android.animation.ValueAnimator.INFINITE
+            repeatMode = android.animation.ValueAnimator.RESTART
+            interpolator = android.view.animation.AccelerateDecelerateInterpolator()
+        }
+        
+        val innerScaleY = android.animation.ObjectAnimator.ofFloat(neonRingInner, "scaleY", 1f, 1.15f, 1f).apply {
+            duration = 2000
+            repeatCount = android.animation.ValueAnimator.INFINITE
+            repeatMode = android.animation.ValueAnimator.RESTART
+            interpolator = android.view.animation.AccelerateDecelerateInterpolator()
+        }
+        
+        val innerAlpha = android.animation.ObjectAnimator.ofFloat(neonRingInner, "alpha", 0.85f, 0.5f, 0.85f).apply {
+            duration = 2000
+            repeatCount = android.animation.ValueAnimator.INFINITE
+            repeatMode = android.animation.ValueAnimator.RESTART
+            interpolator = android.view.animation.AccelerateDecelerateInterpolator()
+        }
+        
+        // Outer ring breathing animation (slightly different timing for depth)
+        val outerScaleX = android.animation.ObjectAnimator.ofFloat(neonRingOuter, "scaleX", 1f, 1.25f, 1f).apply {
+            duration = 2000
+            repeatCount = android.animation.ValueAnimator.INFINITE
+            repeatMode = android.animation.ValueAnimator.RESTART
+            interpolator = android.view.animation.AccelerateDecelerateInterpolator()
+        }
+        
+        val outerScaleY = android.animation.ObjectAnimator.ofFloat(neonRingOuter, "scaleY", 1f, 1.25f, 1f).apply {
+            duration = 2000
+            repeatCount = android.animation.ValueAnimator.INFINITE
+            repeatMode = android.animation.ValueAnimator.RESTART
+            interpolator = android.view.animation.AccelerateDecelerateInterpolator()
+        }
+        
+        val outerAlpha = android.animation.ObjectAnimator.ofFloat(neonRingOuter, "alpha", 0.7f, 0.3f, 0.7f).apply {
+            duration = 2000
+            repeatCount = android.animation.ValueAnimator.INFINITE
+            repeatMode = android.animation.ValueAnimator.RESTART
+            interpolator = android.view.animation.AccelerateDecelerateInterpolator()
+        }
+        
+        // Start color transitions
+        innerColorAnimator.start()
+        outerColorAnimator.start()
+        
+        // Start all inner ring animations together
+        innerScaleX.start()
+        innerScaleY.start()
+        innerAlpha.start()
+        
+        // Start outer ring animations with slight delay for depth effect
+        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+            outerScaleX.start()
+            outerScaleY.start()
+            outerAlpha.start()
+        }, 200) // 200ms delay for outer ring
     }
 }

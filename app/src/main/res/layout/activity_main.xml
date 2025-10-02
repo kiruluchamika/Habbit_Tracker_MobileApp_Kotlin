@@ -11,22 +11,47 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"/>
 
-    <!-- FAB -->
-    <com.google.android.material.floatingactionbutton.FloatingActionButton
-        android:id="@+id/fabAdd"
+    <!-- FAB with Neon Ring -->
+    <FrameLayout
         android:layout_width="wrap_content"
-        android:layout_height="70dp"
-        android:layout_marginBottom="40dp"
-        android:contentDescription="Add"
-        android:translationY="12dp"
-        style="@style/FabShapeStyle"
-        app:backgroundTint="@color/dc_accent"
-        app:layout_anchor="@id/bottomNav"
-        app:layout_anchorGravity="center|top"
-        app:srcCompat="@drawable/ic_add"
-        app:tint="@android:color/white"
-        app:fabCustomSize="71dp"
-        app:maxImageSize="52dp" />
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="56dp"
+        android:elevation="16dp">
+        
+        <!-- Outer Neon Ring (Breathing Effect) -->
+        <View
+            android:id="@+id/neonRingOuter"
+            android:layout_width="100dp"
+            android:layout_height="100dp"
+            android:layout_gravity="center"
+            android:background="@drawable/neon_ring_outer"
+            android:alpha="0.7" />
+        
+        <!-- Inner Neon Ring (Breathing Effect) -->
+        <View
+            android:id="@+id/neonRingInner"
+            android:layout_width="82dp"
+            android:layout_height="82dp"
+            android:layout_gravity="center"
+            android:background="@drawable/neon_ring_fab"
+            android:alpha="0.85" />
+        
+        <!-- FAB -->
+        <com.google.android.material.floatingactionbutton.FloatingActionButton
+            android:id="@+id/fabAdd"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:contentDescription="Add"
+            style="@style/FabShapeStyle"
+            app:backgroundTint="@color/dc_accent"
+            app:srcCompat="@drawable/ic_add"
+            app:tint="@android:color/white"
+            app:fabCustomSize="72dp"
+            app:maxImageSize="32dp"
+            app:elevation="12dp" />
+    </FrameLayout>
 
     <!-- Bottom Navigation -->
     <com.google.android.material.bottomnavigation.BottomNavigationView
