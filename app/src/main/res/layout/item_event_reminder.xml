@@ -5,33 +5,47 @@
     android:id="@+id/cardEventReminder"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="8dp"
-    app:cardCornerRadius="20dp"
-    app:cardElevation="4dp"
-    app:cardBackgroundColor="@android:color/white">
+    android:layout_marginHorizontal="12dp"
+    android:layout_marginVertical="8dp"
+    app:cardCornerRadius="24dp"
+    app:cardElevation="6dp"
+    app:strokeWidth="1dp"
+    app:strokeColor="@color/reminder_border"
+    app:cardBackgroundColor="@color/reminder_card_bg">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="16dp">
+        android:orientation="vertical">
 
-        <!-- Header Row -->
+        <!-- Main Content Container -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:layout_marginBottom="8dp">
+            android:padding="20dp"
+            android:gravity="center_vertical">
 
-            <TextView
-                android:id="@+id/tvEventEmoji"
-                android:text="📅"
-                android:textSize="24sp"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="12dp"/>
+            <!-- Emoji Icon Circle -->
+            <androidx.cardview.widget.CardView
+                android:layout_width="64dp"
+                android:layout_height="64dp"
+                app:cardCornerRadius="32dp"
+                app:cardElevation="0dp"
+                app:cardBackgroundColor="@color/reminder_primary_light"
+                android:layout_marginEnd="16dp">
 
+                <TextView
+                    android:id="@+id/tvEventEmoji"
+                    android:text="📅"
+                    android:textSize="32sp"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"/>
+
+            </androidx.cardview.widget.CardView>
+
+            <!-- Content Section -->
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -43,23 +57,87 @@
                     android:text="Event Title"
                     android:textSize="18sp"
                     android:textStyle="bold"
-                    android:textColor="@color/modern_text_primary"
+                    android:textColor="@color/reminder_text_primary"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:maxLines="2"
-                    android:ellipsize="end"/>
+                    android:ellipsize="end"
+                    android:fontFamily="sans-serif-medium"
+                    android:letterSpacing="0.01"/>
 
                 <TextView
                     android:id="@+id/tvEventDescription"
                     android:text="Event description goes here"
                     android:textSize="14sp"
-                    android:textColor="@color/modern_text_secondary"
+                    android:textColor="@color/reminder_text_secondary"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
+                    android:layout_marginTop="6dp"
                     android:maxLines="2"
                     android:ellipsize="end"
                     android:visibility="gone"/>
+
+                <!-- Date and Time Row -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:layout_marginTop="12dp"
+                    android:gravity="center_vertical">
+
+                    <TextView
+                        android:id="@+id/tvEventDateTime"
+                        android:text="Oct 25, 2025 at 18:00"
+                        android:textSize="13sp"
+                        android:textColor="@color/reminder_text_secondary"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:drawableStart="@drawable/ic_calendar"
+                        android:drawablePadding="6dp"
+                        app:drawableTint="@color/reminder_primary"/>
+
+                </LinearLayout>
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <!-- Divider Line -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/reminder_border"
+            android:layout_marginHorizontal="20dp"
+            android:alpha="0.5"/>
+
+        <!-- Bottom Action Row -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="12dp"
+            android:gravity="center_vertical">
+
+            <!-- Time Until Badge -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="start">
+
+                <TextView
+                    android:id="@+id/tvTimeUntil"
+                    android:text="⏰ In 5 days"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/reminder_accent"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_reminder_time_badge"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="6dp"/>
 
             </LinearLayout>
 
@@ -67,71 +145,39 @@
             <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal">
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
 
                 <ImageButton
                     android:id="@+id/btnCompleteEvent"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
                     android:layout_marginEnd="4dp"
                     android:src="@drawable/ic_check_bold"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="Mark as complete"
-                    app:tint="@color/colorPrimary"/>
+                    app:tint="@color/reminder_secondary"/>
 
                 <ImageButton
                     android:id="@+id/btnEditEvent"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
                     android:layout_marginEnd="4dp"
                     android:src="@drawable/ic_edit"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="Edit event"
-                    app:tint="@color/modern_text_secondary"/>
+                    app:tint="@color/reminder_primary"/>
 
                 <ImageButton
                     android:id="@+id/btnDeleteEvent"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
                     android:src="@drawable/ic_delete"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="Delete event"
-                    app:tint="@color/modern_text_secondary"/>
+                    app:tint="@color/reminder_text_secondary"/>
 
             </LinearLayout>
-
-        </LinearLayout>
-
-        <!-- Date and Time Info -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical">
-
-            <TextView
-                android:id="@+id/tvEventDateTime"
-                android:text="Oct 25, 2025 at 18:00"
-                android:textSize="14sp"
-                android:textColor="@color/modern_text_secondary"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:drawableStart="@drawable/ic_calendar"
-                android:drawablePadding="8dp"
-                app:drawableTint="@color/modern_text_secondary"/>
-
-            <TextView
-                android:id="@+id/tvTimeUntil"
-                android:text="⏰ In 5 days"
-                android:textSize="12sp"
-                android:textStyle="bold"
-                android:textColor="@color/colorPrimary"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="@drawable/bg_time_badge"
-                android:paddingHorizontal="8dp"
-                android:paddingVertical="4dp"/>
 
         </LinearLayout>
 

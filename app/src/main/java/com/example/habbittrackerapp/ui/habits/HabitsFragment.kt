@@ -76,9 +76,9 @@ class HabitsFragment : Fragment(R.layout.fragment_habits) {
             onEdit = { habit -> openAddHabitDialog(habit) },
             onDelete = { habit -> confirmDelete(habit) },
             onPlusOne = { habit -> plusOne(habit) },
-            onInlineAdd = { title, target -> inlineAdd(title, target) },
+            onAddHabitClick = { openAddHabitDialog() },
             onStartDrag = { vh -> touchHelper.startDrag(vh) },
-            onMinusOne = { habit -> minusOne(habit) } // NEW
+            onMinusOne = { habit -> minusOne(habit) }
         )
         rv.adapter = adapter
 
@@ -208,21 +208,6 @@ class HabitsFragment : Fragment(R.layout.fragment_habits) {
     }
 
     // -------- Actions --------
-    private fun inlineAdd(title: String, target: Int?) {
-        if (title.isBlank()) {
-            Toast.makeText(requireContext(), "Title required", Toast.LENGTH_SHORT).show()
-            return
-        }
-        val h = Habit(
-            id = UUID.randomUUID().toString(),
-            title = title.trim(),
-            target = target?.takeIf { it > 0 },
-            order = items.size
-        )
-        items.add(h)
-        saveFromItemsAndRefresh()
-    }
-
     private fun plusOne(h: Habit) {
         val t = h.target ?: return
         if (h.countToday < t) {

@@ -1,116 +1,244 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical"
-    android:padding="16dp">
+    android:fillViewport="true"
+    android:background="@color/reminder_surface">
 
-    <!-- Title -->
-    <com.google.android.material.textfield.TextInputLayout
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="16dp"
-        android:hint="Event Title"
-        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox">
+        android:orientation="vertical"
+        android:padding="24dp">
 
-        <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/etEventTitle"
+        <!-- Header Icon -->
+        <androidx.cardview.widget.CardView
+            android:layout_width="80dp"
+            android:layout_height="80dp"
+            app:cardCornerRadius="40dp"
+            app:cardElevation="4dp"
+            app:cardBackgroundColor="@color/reminder_primary_light"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginBottom="20dp">
+
+            <TextView
+                android:text="📅"
+                android:textSize="48sp"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"/>
+
+        </androidx.cardview.widget.CardView>
+
+        <!-- Title Input -->
+        <com.google.android.material.textfield.TextInputLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:inputType="textCapSentences"
-            android:maxLines="1"/>
+            android:layout_marginBottom="16dp"
+            android:hint="Event Title"
+            app:hintTextColor="@color/reminder_primary"
+            app:boxStrokeColor="@color/reminder_primary"
+            app:boxCornerRadiusTopStart="16dp"
+            app:boxCornerRadiusTopEnd="16dp"
+            app:boxCornerRadiusBottomStart="16dp"
+            app:boxCornerRadiusBottomEnd="16dp"
+            app:startIconDrawable="@drawable/ic_edit"
+            app:startIconTint="@color/reminder_primary"
+            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox">
 
-    </com.google.android.material.textfield.TextInputLayout>
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etEventTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="textCapSentences"
+                android:textSize="15sp"
+                android:textColor="@color/reminder_text_primary"
+                android:maxLines="1"/>
 
-    <!-- Emoji -->
-    <com.google.android.material.textfield.TextInputLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="16dp"
-        android:hint="Emoji (optional)"
-        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox">
+        </com.google.android.material.textfield.TextInputLayout>
 
-        <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/etEventEmoji"
+        <!-- Emoji Input -->
+        <com.google.android.material.textfield.TextInputLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="📅"
-            android:maxLength="4"
-            android:maxLines="1"/>
+            android:layout_marginBottom="16dp"
+            android:hint="Choose an Emoji"
+            app:hintTextColor="@color/reminder_primary"
+            app:boxStrokeColor="@color/reminder_primary"
+            app:boxCornerRadiusTopStart="16dp"
+            app:boxCornerRadiusTopEnd="16dp"
+            app:boxCornerRadiusBottomStart="16dp"
+            app:boxCornerRadiusBottomEnd="16dp"
+            app:helperText="Tap to add a custom emoji"
+            app:helperTextTextColor="@color/reminder_text_light"
+            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox">
 
-    </com.google.android.material.textfield.TextInputLayout>
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etEventEmoji"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="📅"
+                android:textSize="24sp"
+                android:gravity="center"
+                android:maxLength="4"
+                android:maxLines="1"/>
 
-    <!-- Description -->
-    <com.google.android.material.textfield.TextInputLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="24dp"
-        android:hint="Description (optional)"
-        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox">
+        </com.google.android.material.textfield.TextInputLayout>
 
-        <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/etEventDescription"
+        <!-- Description Input -->
+        <com.google.android.material.textfield.TextInputLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:inputType="textCapSentences|textMultiLine"
-            android:maxLines="3"/>
+            android:layout_marginBottom="24dp"
+            android:hint="Description (optional)"
+            app:hintTextColor="@color/reminder_primary"
+            app:boxStrokeColor="@color/reminder_primary"
+            app:boxCornerRadiusTopStart="16dp"
+            app:boxCornerRadiusTopEnd="16dp"
+            app:boxCornerRadiusBottomStart="16dp"
+            app:boxCornerRadiusBottomEnd="16dp"
+            app:startIconDrawable="@drawable/ic_add_note"
+            app:startIconTint="@color/reminder_primary"
+            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox">
 
-    </com.google.android.material.textfield.TextInputLayout>
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etEventDescription"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="textCapSentences|textMultiLine"
+                android:textSize="15sp"
+                android:textColor="@color/reminder_text_primary"
+                android:minLines="2"
+                android:maxLines="4"
+                android:gravity="top"/>
 
-    <!-- Date Selection -->
-    <TextView
-        android:text="📅 Date"
-        android:textSize="16sp"
-        android:textStyle="bold"
-        android:textColor="@color/modern_text_primary"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="8dp"/>
+        </com.google.android.material.textfield.TextInputLayout>
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnSelectDate"
-        android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:text="Select Date"
-        android:layout_marginBottom="8dp"
-        app:cornerRadius="16dp"
-        style="@style/Widget.MaterialComponents.Button.OutlinedButton"/>
+        <!-- Date & Time Section Header -->
+        <TextView
+            android:text="📆 When?"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:textColor="@color/reminder_text_primary"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:fontFamily="sans-serif-medium"/>
 
-    <TextView
-        android:id="@+id/tvSelectedDate"
-        android:text="No date selected"
-        android:textSize="14sp"
-        android:textColor="@color/modern_text_secondary"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="16dp"/>
+        <!-- Date Selection Card -->
+        <androidx.cardview.widget.CardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="2dp"
+            app:cardBackgroundColor="@color/reminder_card_bg"
+            app:strokeWidth="1dp"
+            app:strokeColor="@color/reminder_border">
 
-    <!-- Time Selection -->
-    <TextView
-        android:text="⏰ Time"
-        android:textSize="16sp"
-        android:textStyle="bold"
-        android:textColor="@color/modern_text_primary"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="8dp"/>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnSelectTime"
-        android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:text="Select Time"
-        android:layout_marginBottom="8dp"
-        app:cornerRadius="16dp"
-        style="@style/Widget.MaterialComponents.Button.OutlinedButton"/>
+                <TextView
+                    android:text="Date"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/reminder_primary"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="8dp"
+                    android:letterSpacing="0.05"/>
 
-    <TextView
-        android:id="@+id/tvSelectedTime"
-        android:text="10:00"
-        android:textSize="14sp"
-        android:textColor="@color/modern_text_secondary"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"/>
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnSelectDate"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:text="Select Date"
+                    android:textColor="@color/reminder_primary"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    app:backgroundTint="@color/reminder_primary_light"
+                    app:cornerRadius="12dp"
+                    app:icon="@drawable/ic_calendar"
+                    app:iconTint="@color/reminder_primary"
+                    app:iconGravity="start"
+                    android:layout_marginBottom="8dp"/>
 
-</LinearLayout>
+                <TextView
+                    android:id="@+id/tvSelectedDate"
+                    android:text="No date selected"
+                    android:textSize="14sp"
+                    android:textColor="@color/reminder_text_secondary"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:drawableStart="@drawable/ic_check"
+                    android:drawablePadding="8dp"
+                    app:drawableTint="@color/reminder_secondary"/>
+
+            </LinearLayout>
+
+        </androidx.cardview.widget.CardView>
+
+        <!-- Time Selection Card -->
+        <androidx.cardview.widget.CardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="2dp"
+            app:cardBackgroundColor="@color/reminder_card_bg"
+            app:strokeWidth="1dp"
+            app:strokeColor="@color/reminder_border">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:text="Time"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/reminder_primary"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="8dp"
+                    android:letterSpacing="0.05"/>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnSelectTime"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:text="Select Time"
+                    android:textColor="@color/reminder_primary"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    app:backgroundTint="@color/reminder_primary_light"
+                    app:cornerRadius="12dp"
+                    app:icon="@drawable/ic_notification"
+                    app:iconTint="@color/reminder_primary"
+                    app:iconGravity="start"
+                    android:layout_marginBottom="8dp"/>
+
+                <TextView
+                    android:id="@+id/tvSelectedTime"
+                    android:text="10:00"
+                    android:textSize="14sp"
+                    android:textColor="@color/reminder_text_secondary"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:drawableStart="@drawable/ic_check"
+                    android:drawablePadding="8dp"
+                    app:drawableTint="@color/reminder_secondary"/>
+
+            </LinearLayout>
+
+        </androidx.cardview.widget.CardView>
+
+    </LinearLayout>
+
+</ScrollView>
