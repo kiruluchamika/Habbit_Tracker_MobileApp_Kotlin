@@ -1,11 +1,17 @@
 package com.example.habbittrackerapp.ui.summary
 
+import android.animation.AnimatorSet
+import android.animation.ObjectAnimator
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.view.View
+import android.view.animation.DecelerateInterpolator
+import android.view.animation.OvershootInterpolator
+import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
+import androidx.core.view.ViewCompat
 import androidx.fragment.app.Fragment
 import com.example.habbittrackerapp.R
 import com.example.habbittrackerapp.auth.AuthManager
@@ -52,6 +58,9 @@ class SummaryFragment : Fragment(R.layout.fragment_summary) {
         
         // Start time updates
         updateHandler.post(updateTimeRunnable)
+        
+        // Animate cards entrance
+        animateCardsEntrance(view)
     }
     
     override fun onDestroyView() {
@@ -98,9 +107,10 @@ class SummaryFragment : Fragment(R.layout.fragment_summary) {
             0
         }
         
-        view.findViewById<TextView>(R.id.tvHabitsCompleted)?.text = completedHabits.toString()
-        view.findViewById<TextView>(R.id.tvHabitsTotal)?.text = totalHabits.toString()
-        view.findViewById<TextView>(R.id.tvHabitsPercentage)?.text = "$percentage%"
+        // Animate numbers
+        animateNumber(view.findViewById(R.id.tvHabitsCompleted), completedHabits)
+        animateNumber(view.findViewById(R.id.tvHabitsTotal), totalHabits)
+        animateNumber(view.findViewById(R.id.tvHabitsPercentage), percentage, suffix = "%")
         
         // Update subtitle
         val subtitle = when {
@@ -118,12 +128,24 @@ class SummaryFragment : Fragment(R.layout.fragment_summary) {
         val todayMood = moodStore.getTodayMood()
         val thisWeekEntries = moodStore.getThisWeekEntries().size
         
-        // Set today's mood emoji
+        // Set today's mood emoji with scale animation
         val moodEmoji = todayMood?.emoji ?: "😐"
-        view.findViewById<TextView>(R.id.tvTodayMood)?.text = moodEmoji
+        view.findViewById<TextView>(R.id.tvTodayMood)?.let { tv ->
+            tv.text = moodEmoji
+            // Pulse animation for mood emoji
+            tv.scaleX = 0f
+            tv.scaleY = 0f
+            tv.animate()
+                .scaleX(1f)
+                .scaleY(1f)
+                .setDuration(500)
+                .setInterpolator(OvershootInterpolator())
+                .setStartDelay(300)
+                .start()
+        }
         
-        // Set entries count
-        view.findViewById<TextView>(R.id.tvMoodEntries)?.text = thisWeekEntries.toString()
+        // Animate entries count
+        animateNumber(view.findViewById(R.id.tvMoodEntries), thisWeekEntries)
         
         // Update subtitle
         val subtitle = when {
@@ -147,10 +169,21 @@ class SummaryFragment : Fragment(R.layout.fragment_summary) {
             0
         }
         
-        view.findViewById<TextView>(R.id.tvHydrationCurrent)?.text = currentGlasses.toString()
-        view.findViewById<TextView>(R.id.tvHydrationGoal)?.text = goalGlasses.toString()
-        view.findViewById<TextView>(R.id.tvHydrationPercentage)?.text = "$percentage%"
-        view.findViewById<ProgressBar>(R.id.progressHydration)?.progress = percentage
+        // Animate numbers
+        animateNumber(view.findViewById(R.id.tvHydrationCurrent), currentGlasses)
+        animateNumber(view.findViewById(R.id.tvHydrationGoal), goalGlasses)
+        animateNumber(view.findViewById(R.id.tvHydrationPercentage), percentage, suffix = "%")
+        
+        // Animate progress bar
+        view.findViewById<ProgressBar>(R.id.progressHydration)?.let { progressBar ->
+            progressBar.progress = 0
+            ObjectAnimator.ofInt(progressBar, "progress", 0, percentage).apply {
+                duration = 1000
+                startDelay = 400
+                interpolator = DecelerateInterpolator()
+                start()
+            }
+        }
         
         // Update subtitle
         val subtitle = when {
@@ -163,20 +196,103 @@ class SummaryFragment : Fragment(R.layout.fragment_summary) {
         view.findViewById<TextView>(R.id.tvHydrationSubtitle)?.text = subtitle
     }
     
+    private fun animateNumber(textView: TextView?, targetValue: Int, suffix: String = "") {
+        textView?.let { tv ->
+            val animator = android.animation.ValueAnimator.ofInt(0, targetValue)
+            animator.duration = 800
+            animator.startDelay = 200
+            animator.interpolator = DecelerateInterpolator()
+            animator.addUpdateListener { animation ->
+                tv.text = "${animation.animatedValue}$suffix"
+            }
+            animator.start()
+        }
+    }
+    
     private fun setupCardClicks(view: View) {
-        // Habits card click
-        view.findViewById<MaterialCardView>(R.id.cardHabitsSummary)?.setOnClickListener {
-            navigateToHabits()
+        // Habits card click with animation
+        view.findViewById<MaterialCardView>(R.id.cardHabitsSummary)?.setOnClickListener { card ->
+            animateCardClick(card) {
+                navigateToHabits()
+            }
         }
         
-        // Mood card click
-        view.findViewById<MaterialCardView>(R.id.cardMoodSummary)?.setOnClickListener {
-            navigateToMood()
+        // Mood card click with animation
+        view.findViewById<MaterialCardView>(R.id.cardMoodSummary)?.setOnClickListener { card ->
+            animateCardClick(card) {
+                navigateToMood()
+            }
         }
         
-        // Hydration card click
-        view.findViewById<MaterialCardView>(R.id.cardHydrationSummary)?.setOnClickListener {
-            navigateToHydration()
+        // Hydration card click with animation
+        view.findViewById<MaterialCardView>(R.id.cardHydrationSummary)?.setOnClickListener { card ->
+            animateCardClick(card) {
+                navigateToHydration()
+            }
+        }
+    }
+    
+    private fun animateCardClick(view: View, onComplete: () -> Unit) {
+        // Scale down animation
+        val scaleDownX = ObjectAnimator.ofFloat(view, "scaleX", 1f, 0.95f)
+        val scaleDownY = ObjectAnimator.ofFloat(view, "scaleY", 1f, 0.95f)
+        
+        // Scale up animation
+        val scaleUpX = ObjectAnimator.ofFloat(view, "scaleX", 0.95f, 1f)
+        val scaleUpY = ObjectAnimator.ofFloat(view, "scaleY", 0.95f, 1f)
+        
+        val scaleDown = AnimatorSet().apply {
+            playTogether(scaleDownX, scaleDownY)
+            duration = 100
+            interpolator = DecelerateInterpolator()
+        }
+        
+        val scaleUp = AnimatorSet().apply {
+            playTogether(scaleUpX, scaleUpY)
+            duration = 100
+            interpolator = OvershootInterpolator()
+        }
+        
+        scaleDown.start()
+        scaleDown.addListener(object : android.animation.Animator.AnimatorListener {
+            override fun onAnimationStart(animation: android.animation.Animator) {}
+            override fun onAnimationEnd(animation: android.animation.Animator) {
+                scaleUp.start()
+                Handler(Looper.getMainLooper()).postDelayed({
+                    onComplete()
+                }, 100)
+            }
+            override fun onAnimationCancel(animation: android.animation.Animator) {}
+            override fun onAnimationRepeat(animation: android.animation.Animator) {}
+        })
+    }
+    
+    private fun animateCardsEntrance(view: View) {
+        val container = view.findViewById<LinearLayout>(R.id.summaryContainer)
+        
+        // Animate each card with staggered delay
+        val cards = listOf<View?>(
+            container.getChildAt(0), // Header
+            view.findViewById(R.id.cardHabitsSummary),
+            view.findViewById(R.id.cardMoodSummary),
+            view.findViewById(R.id.cardHydrationSummary)
+        )
+        
+        cards.forEachIndexed { index, card ->
+            card?.let {
+                // Set initial state
+                it.alpha = 0f
+                it.translationY = 50f
+                
+                // Animate in with delay
+                it.animate()
+                    .alpha(1f)
+                    .translationY(0f)
+                    .setDuration(400)
+                    .setStartDelay((index * 100).toLong())
+                    .setInterpolator(DecelerateInterpolator())
+                    .start()
+            }
         }
     }
     

@@ -99,6 +99,20 @@ class MainActivity : AppCompatActivity(), SummaryFragment.SummaryNavigationListe
             .setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out)
             .replace(R.id.navHost, f)
             .commit()
+        
+        // If loading SummaryFragment, deselect all nav items
+        if (f is SummaryFragment) {
+            clearBottomNavSelection()
+        }
+    }
+    
+    private fun clearBottomNavSelection() {
+        // Deselect all items in bottom navigation
+        bottomNav.menu.setGroupCheckable(0, true, false)
+        for (i in 0 until bottomNav.menu.size()) {
+            bottomNav.menu.getItem(i).isChecked = false
+        }
+        bottomNav.menu.setGroupCheckable(0, true, true)
     }
 
     private fun navigateToReminders() {
@@ -121,10 +135,6 @@ class MainActivity : AppCompatActivity(), SummaryFragment.SummaryNavigationListe
         v.findViewById<View>(R.id.actionSummary).setOnClickListener {
             dialog.dismiss()
             load(SummaryFragment())
-            bottomNav.menu.findItem(R.id.nav_habits)?.isChecked = false
-            bottomNav.menu.findItem(R.id.nav_mood)?.isChecked = false
-            bottomNav.menu.findItem(R.id.nav_hydration)?.isChecked = false
-            bottomNav.menu.findItem(R.id.nav_settings)?.isChecked = false
         }
         
         v.findViewById<View>(R.id.actionAdd250).setOnClickListener {
