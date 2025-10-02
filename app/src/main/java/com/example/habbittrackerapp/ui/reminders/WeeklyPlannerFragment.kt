@@ -17,12 +17,14 @@ import com.example.habbittrackerapp.R
 import com.example.habbittrackerapp.data.ReminderStore
 import com.example.habbittrackerapp.data.SlotCategory
 import com.example.habbittrackerapp.data.WeeklyPlannerSlot
+import com.example.habbittrackerapp.notifications.ReminderScheduler
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 
 class WeeklyPlannerFragment : Fragment(R.layout.fragment_weekly_planner_cards) {
 
     private lateinit var store: ReminderStore
+    private lateinit var scheduler: ReminderScheduler
     private lateinit var containerDayCards: LinearLayout
     private lateinit var emptyStateLayout: LinearLayout
     private val dayCardAdapters = mutableMapOf<Int, DayCardAdapter>()
@@ -32,6 +34,7 @@ class WeeklyPlannerFragment : Fragment(R.layout.fragment_weekly_planner_cards) {
         super.onViewCreated(view, savedInstanceState)
         
         store = ReminderStore(requireContext())
+        scheduler = ReminderScheduler(requireContext())
         initViews(view)
         setupDayCards()
         setupListeners()
@@ -239,7 +242,11 @@ class WeeklyPlannerFragment : Fragment(R.layout.fragment_weekly_planner_cards) {
 
         android.util.Log.d("WeeklyPlanner", "Created slot with id: ${slot.id}")
         store.saveWeeklySlot(slot)
-        android.util.Log.d("WeeklyPlanner", "Slot saved, reloading slots")
+        
+        // Schedule notification (15 minutes before the slot starts)
+        scheduler.scheduleWeeklySlot(slot)
+        
+        android.util.Log.d("WeeklyPlanner", "Slot saved and scheduled, reloading slots")
         loadSlots()
     }
 
@@ -248,6 +255,9 @@ class WeeklyPlannerFragment : Fragment(R.layout.fragment_weekly_planner_cards) {
             .setTitle("Delete Slot")
             .setMessage("Are you sure you want to delete '${slot.title}'?")
             .setPositiveButton("Delete") { _, _ ->
+                // Cancel scheduled notification for this slot
+                scheduler.cancelWeeklySlot(slot.id)
+                
                 store.deleteWeeklySlot(slot.id)
                 loadSlots()
             }

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="oval">
+    
+    <!-- Outer glow ring -->
+    <gradient
+        android:angle="0"
+        android:centerColor="#00667eea"
+        android:endColor="#30667eea"
+        android:startColor="#20667eea"
+        android:type="radial"
+        android:gradientRadius="120" />
+    
+    <size
+        android:width="96dp"
+        android:height="96dp" />
+</shape>
+

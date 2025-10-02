@@ -16,6 +16,7 @@ import com.example.habbittrackerapp.data.EventReminder
 import com.example.habbittrackerapp.data.NotificationTiming
 import com.example.habbittrackerapp.data.ReminderStore
 import com.example.habbittrackerapp.data.RepeatType
+import com.example.habbittrackerapp.notifications.ReminderScheduler
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import java.text.SimpleDateFormat
@@ -24,6 +25,7 @@ import java.util.*
 class EventRemindersFragment : Fragment(R.layout.fragment_event_reminders) {
 
     private lateinit var store: ReminderStore
+    private lateinit var scheduler: ReminderScheduler
     private lateinit var recyclerView: RecyclerView
     private lateinit var adapter: EventRemindersAdapter
     private lateinit var emptyStateLayout: LinearLayout
@@ -35,6 +37,7 @@ class EventRemindersFragment : Fragment(R.layout.fragment_event_reminders) {
         super.onViewCreated(view, savedInstanceState)
         
         store = ReminderStore(requireContext())
+        scheduler = ReminderScheduler(requireContext())
         initViews(view)
         setupRecyclerView()
         setupListeners()
@@ -184,10 +187,14 @@ class EventRemindersFragment : Fragment(R.layout.fragment_event_reminders) {
             emoji = emoji,
             date = date.timeInMillis,
             time = time,
-            notificationSettings = listOf(NotificationTiming.ONE_DAY, NotificationTiming.ONE_HOUR)
+            notificationSettings = listOf(NotificationTiming.ONE_DAY, NotificationTiming.ONE_HOUR, NotificationTiming.FIFTEEN_MINUTES)
         )
 
         store.saveEventReminder(reminder)
+        
+        // Schedule notifications for this event
+        scheduler.scheduleEventReminder(reminder)
+        
         loadReminders()
     }
 
@@ -196,6 +203,9 @@ class EventRemindersFragment : Fragment(R.layout.fragment_event_reminders) {
             .setTitle("Delete Reminder")
             .setMessage("Are you sure you want to delete '${reminder.title}'?")
             .setPositiveButton("Delete") { _, _ ->
+                // Cancel all scheduled notifications for this event
+                scheduler.cancelEventReminder(reminder.id)
+                
                 store.deleteEventReminder(reminder.id)
                 loadReminders()
             }
@@ -206,6 +216,14 @@ class EventRemindersFragment : Fragment(R.layout.fragment_event_reminders) {
     private fun toggleComplete(reminder: EventReminder) {
         val updatedReminder = reminder.copy(isCompleted = !reminder.isCompleted)
         store.saveEventReminder(updatedReminder)
+        
+        // If marking as complete, cancel notifications. If uncomplete, reschedule
+        if (updatedReminder.isCompleted) {
+            scheduler.cancelEventReminder(updatedReminder.id)
+        } else {
+            scheduler.scheduleEventReminder(updatedReminder)
+        }
+        
         loadReminders()
     }
 }
