@@ -141,20 +141,24 @@ class NotificationHelper(private val context: Context) {
     }
     
     fun sendEventReminder(event: EventReminder) {
-        val dateFormat = SimpleDateFormat("MMM dd, yyyy 'at' hh:mm a", Locale.getDefault())
-        val formattedDate = dateFormat.format(Date(event.date))
-        
-        val title = "${event.emoji} ${event.title}"
-        
-        // Calculate time until event
-        val calendar = java.util.Calendar.getInstance().apply {
+        // Calculate the actual event date and time
+        val eventCalendar = java.util.Calendar.getInstance().apply {
             timeInMillis = event.date
             val timeParts = event.time.split(":")
             set(java.util.Calendar.HOUR_OF_DAY, timeParts[0].toInt())
             set(java.util.Calendar.MINUTE, timeParts[1].toInt())
+            set(java.util.Calendar.SECOND, 0)
+            set(java.util.Calendar.MILLISECOND, 0)
         }
+        
+        val dateFormat = SimpleDateFormat("MMM dd, yyyy 'at' hh:mm a", Locale.getDefault())
+        val formattedDate = dateFormat.format(eventCalendar.time)
+        
+        val title = "${event.emoji} ${event.title}"
+        
+        // Calculate time until event
         val now = System.currentTimeMillis()
-        val minutesUntil = ((calendar.timeInMillis - now) / (1000 * 60)).toInt()
+        val minutesUntil = ((eventCalendar.timeInMillis - now) / (1000 * 60)).toInt()
         
         val timeUntilText = when {
             minutesUntil < 0 -> "Event has started!"
@@ -211,8 +215,27 @@ class NotificationHelper(private val context: Context) {
         }
         val subtitle = slot.title
         
+        // Calculate the actual start time for this week
+        val calendar = java.util.Calendar.getInstance()
+        val currentDayOfWeek = calendar.get(java.util.Calendar.DAY_OF_WEEK)
+        var daysUntil = slot.dayOfWeek - currentDayOfWeek
+        if (daysUntil < 0) daysUntil += 7
+        
+        val startTimeCalendar = java.util.Calendar.getInstance().apply {
+            add(java.util.Calendar.DAY_OF_YEAR, daysUntil)
+            val timeParts = slot.startTime.split(":")
+            set(java.util.Calendar.HOUR_OF_DAY, timeParts[0].toInt())
+            set(java.util.Calendar.MINUTE, timeParts[1].toInt())
+            set(java.util.Calendar.SECOND, 0)
+            set(java.util.Calendar.MILLISECOND, 0)
+        }
+        
+        val dateFormat = SimpleDateFormat("MMM dd, yyyy 'at' hh:mm a", Locale.getDefault())
+        val formattedStartTime = dateFormat.format(startTimeCalendar.time)
+        
         val message = buildString {
             append("📅 $dayName ${slot.startTime}-${slot.endTime}\n")
+            append("⏰ $formattedStartTime\n")
             append("🏷️ ${slot.category.displayName}")
             if (slot.description.isNotBlank()) {
                 append("\n${slot.description}")
