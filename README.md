@@ -95,8 +95,8 @@ app/
  ---
 
 ### 🌟 Roadmap
- Social Sharing of progress
- Dark Mode support
- Widgets for quick habit/mood logging
+ -Social Sharing of progress
+ -Dark Mode support
+ -Widgets for quick habit/mood logging
 
  ---
