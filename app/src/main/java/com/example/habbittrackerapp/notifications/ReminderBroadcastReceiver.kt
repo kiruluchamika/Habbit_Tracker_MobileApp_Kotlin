@@ -44,12 +44,13 @@ class ReminderBroadcastReceiver : BroadcastReceiver() {
         notificationHelper: NotificationHelper,
         scheduler: ReminderScheduler
     ) {
+        Log.d(TAG, "📅 Handling event reminder for ID: $eventId")
         val event = reminderStore.getEventReminders().find { it.id == eventId }
         
         if (event != null && !event.isCompleted) {
             // Send notification
             notificationHelper.sendEventReminder(event)
-            Log.d(TAG, "Sent event reminder for: ${event.title}")
+            Log.d(TAG, "✅ Sent event reminder notification for: ${event.title}")
             
             // If this is a repeating event, schedule the next occurrence
             if (event.isRepeating && event.repeatType != com.example.habbittrackerapp.data.RepeatType.NONE) {
@@ -68,12 +69,12 @@ class ReminderBroadcastReceiver : BroadcastReceiver() {
                     if (nextEvent != null) {
                         reminderStore.saveEventReminder(nextEvent)
                         scheduler.scheduleEventReminder(nextEvent)
-                        Log.d(TAG, "Scheduled next occurrence of: ${event.title}")
+                        Log.d(TAG, "📆 Scheduled next occurrence of: ${event.title}")
                     }
                 }
             }
         } else {
-            Log.w(TAG, "Event not found or completed: $eventId")
+            Log.w(TAG, "⚠️ Event not found or completed: $eventId")
         }
     }
     

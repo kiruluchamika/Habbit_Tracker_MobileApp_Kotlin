@@ -116,6 +116,9 @@ class EventRemindersFragment : Fragment(R.layout.fragment_event_reminders) {
             updateDateTimeDisplay(tvSelectedDate, tvSelectedTime, selectedDate, selectedTime)
         }
 
+        // Initial display
+        updateDateTimeDisplay(tvSelectedDate, tvSelectedTime, selectedDate, selectedTime)
+        
         btnSelectDate.setOnClickListener {
             DatePickerDialog(
                 requireContext(),
@@ -126,7 +129,9 @@ class EventRemindersFragment : Fragment(R.layout.fragment_event_reminders) {
                 selectedDate.get(Calendar.YEAR),
                 selectedDate.get(Calendar.MONTH),
                 selectedDate.get(Calendar.DAY_OF_MONTH)
-            ).show()
+            ).apply {
+                datePicker.minDate = System.currentTimeMillis() - 1000 // Allow today
+            }.show()
         }
 
         btnSelectTime.setOnClickListener {

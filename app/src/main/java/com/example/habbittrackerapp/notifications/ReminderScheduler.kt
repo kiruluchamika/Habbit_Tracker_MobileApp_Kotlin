@@ -38,6 +38,11 @@ class ReminderScheduler(private val context: Context) {
         
         val eventCalendar = getEventDateTime(event)
         val now = Calendar.getInstance()
+        val dateFormat = SimpleDateFormat("EEE MMM dd, yyyy hh:mm a", java.util.Locale.getDefault())
+        
+        Log.d(TAG, "📅 Scheduling event: ${event.title}")
+        Log.d(TAG, "  Event time: ${dateFormat.format(eventCalendar.time)}")
+        Log.d(TAG, "  Notification timings: ${event.notificationSettings.size}")
         
         // Schedule notification for each timing setting
         event.notificationSettings.forEachIndexed { index, timing ->
@@ -54,7 +59,9 @@ class ReminderScheduler(private val context: Context) {
                     intent = createEventReminderIntent(event.id, index)
                 )
                 
-                Log.d(TAG, "Scheduled event reminder: ${event.title} at ${notificationTime.time}")
+                Log.d(TAG, "  ✅ Scheduled: ${timing.displayName} at ${dateFormat.format(notificationTime.time)}")
+            } else {
+                Log.d(TAG, "  ⏭️ Skipped: ${timing.displayName} (time already passed)")
             }
         }
         
