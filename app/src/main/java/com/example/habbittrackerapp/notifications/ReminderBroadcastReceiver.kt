@@ -32,7 +32,8 @@ class ReminderBroadcastReceiver : BroadcastReceiver() {
                 handleEventReminder(context, reminderId, reminderStore, notificationHelper, scheduler)
             }
             ReminderScheduler.TYPE_WEEKLY -> {
-                handleWeeklyReminder(context, reminderId, reminderStore, notificationHelper, scheduler)
+                val isBefore = intent.getBooleanExtra("is_before_notification", true)
+                handleWeeklyReminder(context, reminderId, reminderStore, notificationHelper, scheduler, isBefore)
             }
         }
     }
@@ -83,20 +84,24 @@ class ReminderBroadcastReceiver : BroadcastReceiver() {
         slotId: String,
         reminderStore: ReminderStore,
         notificationHelper: NotificationHelper,
-        scheduler: ReminderScheduler
+        scheduler: ReminderScheduler,
+        isBefore: Boolean
     ) {
         val slot = reminderStore.getWeeklySlots().find { it.id == slotId }
         
         if (slot != null && slot.isActive) {
-            // Send notification (15 minutes before the activity)
-            notificationHelper.sendWeeklyPlannerReminder(slot)
-            Log.d(TAG, "Sent weekly slot reminder for: ${slot.title}")
+            // Send notification
+            notificationHelper.sendWeeklyPlannerReminder(slot, isBefore)
+            Log.d(TAG, "📋 Sent weekly slot reminder for: ${slot.title} (${if (isBefore) "15 min before" else "at start time"})")
             
-            // Schedule the next week's reminder
-            scheduler.scheduleWeeklySlot(slot)
-            Log.d(TAG, "Scheduled next week's reminder for: ${slot.title}")
+            // Only schedule the next week's reminder when the "at start time" notification fires
+            // This prevents duplicate scheduling
+            if (!isBefore) {
+                scheduler.scheduleWeeklySlot(slot)
+                Log.d(TAG, "📆 Scheduled next week's reminder for: ${slot.title}")
+            }
         } else {
-            Log.w(TAG, "Weekly slot not found or inactive: $slotId")
+            Log.w(TAG, "⚠️ Weekly slot not found or inactive: $slotId")
         }
     }
     

@@ -87,7 +87,7 @@ class ReminderScheduler(private val context: Context) {
     }
     
     /**
-     * Schedule a single weekly planner slot (15 minutes before start time)
+     * Schedule a single weekly planner slot (15 minutes before + at start time)
      */
     fun scheduleWeeklySlot(slot: WeeklyPlannerSlot) {
         if (!slot.isActive) {
@@ -97,32 +97,41 @@ class ReminderScheduler(private val context: Context) {
         
         // Calculate next occurrence of this slot
         val nextSlotTime = getNextWeeklySlotTime(slot)
+        val now = Calendar.getInstance()
+        val dateFormat = SimpleDateFormat("EEE MMM dd, yyyy hh:mm a", java.util.Locale.getDefault())
         
-        // Schedule notification 15 minutes before
-        val notificationTime = Calendar.getInstance().apply {
+        Log.d(TAG, "📋 Scheduling weekly slot: ${slot.title}")
+        Log.d(TAG, "  Slot day: ${slot.dayOfWeek}, Start time: ${slot.startTime}")
+        Log.d(TAG, "  Next slot time: ${dateFormat.format(nextSlotTime.time)}")
+        Log.d(TAG, "  Current time: ${dateFormat.format(now.time)}")
+        
+        // 1. Schedule notification 15 minutes before
+        val notificationTimeBefore = Calendar.getInstance().apply {
             timeInMillis = nextSlotTime.timeInMillis
             add(Calendar.MINUTE, -15)
         }
         
-        val now = Calendar.getInstance()
-        val dateFormat = SimpleDateFormat("EEE MMM dd, yyyy hh:mm a", java.util.Locale.getDefault())
-        
-        Log.d(TAG, "Scheduling weekly slot: ${slot.title}")
-        Log.d(TAG, "  Slot day: ${slot.dayOfWeek}, Start time: ${slot.startTime}")
-        Log.d(TAG, "  Next slot time: ${dateFormat.format(nextSlotTime.time)}")
-        Log.d(TAG, "  Notification time: ${dateFormat.format(notificationTime.time)}")
-        Log.d(TAG, "  Current time: ${dateFormat.format(now.time)}")
-        
-        if (notificationTime.timeInMillis > now.timeInMillis) {
+        if (notificationTimeBefore.timeInMillis > now.timeInMillis) {
             scheduleExactAlarm(
-                requestCode = getWeeklyRequestCode(slot.id),
-                triggerTime = notificationTime.timeInMillis,
-                intent = createWeeklyReminderIntent(slot.id)
+                requestCode = getWeeklyRequestCode(slot.id, 0), // suffix 0 for "before" notification
+                triggerTime = notificationTimeBefore.timeInMillis,
+                intent = createWeeklyReminderIntent(slot.id, isBefore = true)
             )
-            
-            Log.d(TAG, "✅ Successfully scheduled weekly slot reminder: ${slot.title}")
+            Log.d(TAG, "  ✅ Scheduled 15 min before: ${dateFormat.format(notificationTimeBefore.time)}")
         } else {
-            Log.w(TAG, "⚠️ Notification time is in the past, not scheduling")
+            Log.d(TAG, "  ⏭️ Skipped 15 min before (time passed)")
+        }
+        
+        // 2. Schedule notification at exact start time
+        if (nextSlotTime.timeInMillis > now.timeInMillis) {
+            scheduleExactAlarm(
+                requestCode = getWeeklyRequestCode(slot.id, 1), // suffix 1 for "at time" notification
+                triggerTime = nextSlotTime.timeInMillis,
+                intent = createWeeklyReminderIntent(slot.id, isBefore = false)
+            )
+            Log.d(TAG, "  ✅ Scheduled at start time: ${dateFormat.format(nextSlotTime.time)}")
+        } else {
+            Log.d(TAG, "  ⏭️ Skipped start time (time passed)")
         }
     }
     
@@ -190,17 +199,31 @@ class ReminderScheduler(private val context: Context) {
     }
     
     /**
-     * Cancel a weekly slot reminder
+     * Cancel a weekly slot reminder (both before and at-time notifications)
      */
     fun cancelWeeklySlot(slotId: String) {
-        val intent = createWeeklyReminderIntent(slotId)
-        val pendingIntent = PendingIntent.getBroadcast(
+        // Cancel "15 minutes before" notification
+        val intentBefore = createWeeklyReminderIntent(slotId, isBefore = true)
+        val pendingIntentBefore = PendingIntent.getBroadcast(
             context,
-            getWeeklyRequestCode(slotId),
-            intent,
+            getWeeklyRequestCode(slotId, 0),
+            intentBefore,
             PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
         )
-        pendingIntent?.let {
+        pendingIntentBefore?.let {
+            alarmManager.cancel(it)
+            it.cancel()
+        }
+        
+        // Cancel "at start time" notification
+        val intentAtTime = createWeeklyReminderIntent(slotId, isBefore = false)
+        val pendingIntentAtTime = PendingIntent.getBroadcast(
+            context,
+            getWeeklyRequestCode(slotId, 1),
+            intentAtTime,
+            PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
+        )
+        pendingIntentAtTime?.let {
             alarmManager.cancel(it)
             it.cancel()
         }
@@ -234,11 +257,12 @@ class ReminderScheduler(private val context: Context) {
         }
     }
     
-    private fun createWeeklyReminderIntent(slotId: String): Intent {
+    private fun createWeeklyReminderIntent(slotId: String, isBefore: Boolean = true): Intent {
         return Intent(context, ReminderBroadcastReceiver::class.java).apply {
             action = "com.example.habbittrackerapp.WEEKLY_REMINDER"
             putExtra(EXTRA_REMINDER_TYPE, TYPE_WEEKLY)
             putExtra(EXTRA_REMINDER_ID, slotId)
+            putExtra("is_before_notification", isBefore)
         }
     }
     
@@ -246,8 +270,8 @@ class ReminderScheduler(private val context: Context) {
         return (eventId.hashCode() + timingIndex * 1000).and(0x7FFFFFFF)
     }
     
-    private fun getWeeklyRequestCode(slotId: String): Int {
-        return slotId.hashCode().and(0x7FFFFFFF)
+    private fun getWeeklyRequestCode(slotId: String, suffix: Int = 0): Int {
+        return (slotId.hashCode() + suffix * 10000).and(0x7FFFFFFF)
     }
     
     private fun getEventDateTime(event: EventReminder): Calendar {

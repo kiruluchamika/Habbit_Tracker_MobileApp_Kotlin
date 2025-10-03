@@ -192,7 +192,7 @@ class EventRemindersFragment : Fragment(R.layout.fragment_event_reminders) {
             emoji = emoji,
             date = date.timeInMillis,
             time = time,
-            notificationSettings = listOf(NotificationTiming.ONE_DAY, NotificationTiming.ONE_HOUR, NotificationTiming.FIFTEEN_MINUTES)
+            notificationSettings = listOf(NotificationTiming.ONE_DAY, NotificationTiming.ONE_HOUR, NotificationTiming.FIFTEEN_MINUTES, NotificationTiming.AT_EVENT_TIME)
         )
 
         store.saveEventReminder(reminder)
