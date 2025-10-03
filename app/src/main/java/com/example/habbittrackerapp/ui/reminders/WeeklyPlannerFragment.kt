@@ -55,7 +55,7 @@ class WeeklyPlannerFragment : Fragment(R.layout.fragment_weekly_planner_cards) {
     }
 
     private fun setupDayCards() {
-        // Create day cards for each day of the week (1-7, Sunday=1)
+        // Create day cards for each day of the week (1=Sunday, 2=Monday, ..., 7=Saturday to match Calendar.DAY_OF_WEEK)
         for (dayOfWeek in 1..7) {
             val dayName = dayNames[dayOfWeek - 1]
             val adapter = DayCardAdapter(
@@ -143,7 +143,12 @@ class WeeklyPlannerFragment : Fragment(R.layout.fragment_weekly_planner_cards) {
         btnStartTime.setOnClickListener {
             showTimePicker(selectedStartTime) { time ->
                 selectedStartTime = time
-                selectedEndTime = addMinutesToTime(time, 30)
+                // Only update end time if it's before the new start time
+                val startMinutes = timeToMinutes(selectedStartTime)
+                val endMinutes = timeToMinutes(selectedEndTime)
+                if (endMinutes <= startMinutes) {
+                    selectedEndTime = addMinutesToTime(time, 30)
+                }
                 updateTimeButtons(btnStartTime, btnEndTime, selectedStartTime, selectedEndTime)
             }
         }
@@ -193,6 +198,13 @@ class WeeklyPlannerFragment : Fragment(R.layout.fragment_weekly_planner_cards) {
         endBtn.text = end
     }
 
+    private fun timeToMinutes(time: String): Int {
+        val timeParts = time.split(":")
+        val hour = timeParts[0].toInt()
+        val minute = timeParts[1].toInt()
+        return hour * 60 + minute
+    }
+    
     private fun addMinutesToTime(time: String, minutes: Int): String {
         val timeParts = time.split(":")
         val hour = timeParts[0].toInt()

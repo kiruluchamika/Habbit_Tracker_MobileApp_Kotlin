@@ -75,7 +75,7 @@ class NotificationHelper(private val context: Context) {
                 NotificationChannel(
                     CHANNEL_WEEKLY,
                     "📋 Weekly Planner",
-                    NotificationManager.IMPORTANCE_DEFAULT
+                    NotificationManager.IMPORTANCE_HIGH
                 ).apply {
                     description = "Weekly schedule and planning notifications"
                     enableVibration(true)
@@ -201,8 +201,8 @@ class NotificationHelper(private val context: Context) {
     }
     
     fun sendWeeklyPlannerReminder(slot: WeeklyPlannerSlot) {
-        val dayNames = arrayOf("Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday")
-        val dayName = dayNames[slot.dayOfWeek - 1]
+        val dayNames = arrayOf("", "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday")
+        val dayName = dayNames[slot.dayOfWeek]
         
         val title = "${slot.emoji} Starting in 15 minutes!"
         val subtitle = slot.title
