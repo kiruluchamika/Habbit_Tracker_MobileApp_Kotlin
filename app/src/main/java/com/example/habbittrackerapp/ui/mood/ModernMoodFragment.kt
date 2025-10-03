@@ -612,8 +612,8 @@ class ModernMoodFragment : Fragment(R.layout.fragment_mood_modern) {
         // Update date
         tvCurrentDate.text = dateFormat.format(Date())
         
-        // Update user name (you can customize this)
-        tvUserName.text = getRandomGreeting()
+        // Update user greeting
+        updateUserGreeting()
         
         // Update today's mood summary
         updateTodayMoodSummary()
@@ -695,11 +695,6 @@ class ModernMoodFragment : Fragment(R.layout.fragment_mood_modern) {
             
             weekDaysStrip.addView(dayView)
         }
-    }
-
-    private fun getRandomGreeting(): String {
-        val greetings = listOf("John", "Sarah", "Alex", "Emma", "User")
-        return greetings.random()
     }
 
     private fun getMoodName(score: Int): String {

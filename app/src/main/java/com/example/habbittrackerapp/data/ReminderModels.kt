@@ -37,7 +37,8 @@ enum class NotificationTiming(val displayName: String, val minutesBefore: Long) 
     ONE_HOUR("1 hour before", 60),
     THIRTY_MINUTES("30 minutes before", 30),
     FIFTEEN_MINUTES("15 minutes before", 15),
-    FIVE_MINUTES("5 minutes before", 5)
+    FIVE_MINUTES("5 minutes before", 5),
+    AT_EVENT_TIME("At event time", 0)
 }
 
 enum class RepeatType(val displayName: String) {
