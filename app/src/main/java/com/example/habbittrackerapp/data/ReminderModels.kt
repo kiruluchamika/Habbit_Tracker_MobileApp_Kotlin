@@ -18,7 +18,7 @@ data class EventReminder(
 
 data class WeeklyPlannerSlot(
     val id: String = UUID.randomUUID().toString(),
-    val dayOfWeek: Int, // 1=Monday, 7=Sunday
+    val dayOfWeek: Int, // 1=Sunday, 2=Monday, 3=Tuesday, 4=Wednesday, 5=Thursday, 6=Friday, 7=Saturday (matches Calendar.DAY_OF_WEEK)
     val startTime: String, // Format: "14:00"
     val endTime: String, // Format: "14:30"
     val title: String,

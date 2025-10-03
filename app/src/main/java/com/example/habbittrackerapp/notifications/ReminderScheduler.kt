@@ -38,6 +38,11 @@ class ReminderScheduler(private val context: Context) {
         
         val eventCalendar = getEventDateTime(event)
         val now = Calendar.getInstance()
+        val dateFormat = SimpleDateFormat("EEE MMM dd, yyyy hh:mm a", java.util.Locale.getDefault())
+        
+        Log.d(TAG, "📅 Scheduling event: ${event.title}")
+        Log.d(TAG, "  Event time: ${dateFormat.format(eventCalendar.time)}")
+        Log.d(TAG, "  Notification timings: ${event.notificationSettings.size}")
         
         // Schedule notification for each timing setting
         event.notificationSettings.forEachIndexed { index, timing ->
@@ -54,7 +59,9 @@ class ReminderScheduler(private val context: Context) {
                     intent = createEventReminderIntent(event.id, index)
                 )
                 
-                Log.d(TAG, "Scheduled event reminder: ${event.title} at ${notificationTime.time}")
+                Log.d(TAG, "  ✅ Scheduled: ${timing.displayName} at ${dateFormat.format(notificationTime.time)}")
+            } else {
+                Log.d(TAG, "  ⏭️ Skipped: ${timing.displayName} (time already passed)")
             }
         }
         
@@ -98,6 +105,14 @@ class ReminderScheduler(private val context: Context) {
         }
         
         val now = Calendar.getInstance()
+        val dateFormat = SimpleDateFormat("EEE MMM dd, yyyy hh:mm a", java.util.Locale.getDefault())
+        
+        Log.d(TAG, "Scheduling weekly slot: ${slot.title}")
+        Log.d(TAG, "  Slot day: ${slot.dayOfWeek}, Start time: ${slot.startTime}")
+        Log.d(TAG, "  Next slot time: ${dateFormat.format(nextSlotTime.time)}")
+        Log.d(TAG, "  Notification time: ${dateFormat.format(notificationTime.time)}")
+        Log.d(TAG, "  Current time: ${dateFormat.format(now.time)}")
+        
         if (notificationTime.timeInMillis > now.timeInMillis) {
             scheduleExactAlarm(
                 requestCode = getWeeklyRequestCode(slot.id),
@@ -105,7 +120,9 @@ class ReminderScheduler(private val context: Context) {
                 intent = createWeeklyReminderIntent(slot.id)
             )
             
-            Log.d(TAG, "Scheduled weekly slot reminder: ${slot.title} at ${notificationTime.time}")
+            Log.d(TAG, "✅ Successfully scheduled weekly slot reminder: ${slot.title}")
+        } else {
+            Log.w(TAG, "⚠️ Notification time is in the past, not scheduling")
         }
     }
     
@@ -129,6 +146,7 @@ class ReminderScheduler(private val context: Context) {
                         triggerTime,
                         pendingIntent
                     )
+                    Log.d(TAG, "  ✅ Scheduled exact alarm (Android 12+)")
                 } else {
                     // Fallback to inexact alarm
                     alarmManager.setAndAllowWhileIdle(
@@ -136,6 +154,7 @@ class ReminderScheduler(private val context: Context) {
                         triggerTime,
                         pendingIntent
                     )
+                    Log.w(TAG, "  ⚠️ Using inexact alarm - exact alarm permission not granted")
                 }
             } else {
                 alarmManager.setExactAndAllowWhileIdle(
@@ -143,9 +162,10 @@ class ReminderScheduler(private val context: Context) {
                     triggerTime,
                     pendingIntent
                 )
+                Log.d(TAG, "  ✅ Scheduled exact alarm")
             }
         } catch (e: SecurityException) {
-            Log.e(TAG, "Failed to schedule exact alarm: ${e.message}")
+            Log.e(TAG, "  ❌ Failed to schedule exact alarm: ${e.message}")
         }
     }
     
@@ -248,8 +268,7 @@ class ReminderScheduler(private val context: Context) {
     
     private fun getNextWeeklySlotTime(slot: WeeklyPlannerSlot): Calendar {
         val calendar = Calendar.getInstance()
-        val currentDayOfWeek = if (calendar.get(Calendar.DAY_OF_WEEK) == 1) 7 
-                               else calendar.get(Calendar.DAY_OF_WEEK) - 1
+        val currentDayOfWeek = calendar.get(Calendar.DAY_OF_WEEK) // 1=Sunday, 2=Monday, ..., 7=Saturday
         
         // Parse start time (format: "14:00")
         val timeParts = slot.startTime.split(":")
