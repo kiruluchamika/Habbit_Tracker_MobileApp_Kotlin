@@ -15,13 +15,14 @@
         android:layout_marginBottom="20dp">
 
         <!-- Developer Avatar -->
-        <ImageView
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/ivDeveloperAvatar"
             android:layout_width="60dp"
             android:layout_height="60dp"
-            android:src="@drawable/ic_developer"
-            android:background="@drawable/developer_avatar_background"
-            android:padding="12dp"
-            app:tint="@color/colorPrimary" />
+            android:src="@drawable/developer"
+            android:scaleType="centerCrop"
+            app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay.App.CornerSize50Percent"
+            android:contentDescription="Developer Avatar" />
 
         <!-- Developer Info -->
         <LinearLayout

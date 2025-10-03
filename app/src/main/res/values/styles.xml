@@ -26,4 +26,10 @@
         <item name="android:letterSpacing">0.01</item>
     </style>
 
+    <!-- Developer Avatar Styles -->
+    <style name="ShapeAppearanceOverlay.App.CornerSize50Percent" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
+
 </resources>
