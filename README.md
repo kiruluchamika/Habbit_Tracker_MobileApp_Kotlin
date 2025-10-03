@@ -94,9 +94,6 @@ app/
 
  ---
 
-### 🌟 Roadmap
- -Social Sharing of progress
- -Dark Mode support
- -Widgets for quick habit/mood logging
-
+### 🌟 Download APK
+- ✅ **APK LINK** – [Download Digi-Care V1.7 ](https://drive.google.com/file/d/11FManpHq_E_IyyjdItOLNZkCGKt4hO1E/view?usp=sharing)
  ---
