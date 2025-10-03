@@ -66,6 +66,12 @@ class SummaryFragment : Fragment(R.layout.fragment_summary) {
         animateCardsEntrance(view)
     }
     
+    override fun onResume() {
+        super.onResume()
+        // Reload profile picture when returning from profile page
+        view?.let { loadProfilePicture(it) }
+    }
+    
     override fun onDestroyView() {
         super.onDestroyView()
         updateHandler.removeCallbacks(updateTimeRunnable)
@@ -98,6 +104,27 @@ class SummaryFragment : Fragment(R.layout.fragment_summary) {
     private fun loadUserInfo(view: View) {
         val userName = authManager.name() ?: "User"
         view.findViewById<TextView>(R.id.tvUserName)?.text = userName
+        
+        // Load profile picture if exists
+        loadProfilePicture(view)
+    }
+    
+    private fun loadProfilePicture(view: View) {
+        val profileStore = com.example.habbittrackerapp.data.ProfileStore(requireContext())
+        val profile = profileStore.loadProfile()
+        
+        val profileImageView = view.findViewById<android.widget.ImageView>(R.id.ivProfileIcon)
+        
+        if (profile.profileImagePath.isNotEmpty()) {
+            val file = java.io.File(profile.profileImagePath)
+            if (file.exists()) {
+                val bitmap = android.graphics.BitmapFactory.decodeFile(file.absolutePath)
+                profileImageView?.setImageBitmap(bitmap)
+                profileImageView?.scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
+                // Remove tint when showing custom image
+                profileImageView?.imageTintList = null
+            }
+        }
     }
     
     private fun loadHabitsSummary(view: View) {

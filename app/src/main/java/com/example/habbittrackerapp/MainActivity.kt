@@ -148,7 +148,7 @@ class MainActivity : AppCompatActivity(), SummaryFragment.SummaryNavigationListe
             }
         }
         
-        v.findViewById<View>(R.id.actionSummary).setOnClickListener { view ->
+        v.findViewById<View>(R.id.actionHome).setOnClickListener { view ->
             animateActionCard(view) {
                 dialog.dismiss()
                 load(SummaryFragment())
@@ -170,6 +170,14 @@ class MainActivity : AppCompatActivity(), SummaryFragment.SummaryNavigationListe
             animateActionCard(view) {
                 dialog.dismiss()
                 navigateToReminders()
+            }
+        }
+        
+        v.findViewById<View>(R.id.actionMood).setOnClickListener { view ->
+            animateActionCard(view) {
+                dialog.dismiss()
+                load(ModernMoodFragment())
+                bottomNav.selectedItemId = R.id.nav_mood
             }
         }
         
@@ -207,9 +215,10 @@ class MainActivity : AppCompatActivity(), SummaryFragment.SummaryNavigationListe
     
     private fun animateQuickActionCards(view: View) {
         val cards = listOf(
+            view.findViewById<View>(R.id.actionHome),
             view.findViewById<View>(R.id.actionAddHabit),
             view.findViewById<View>(R.id.actionAdd250),
-            view.findViewById<View>(R.id.actionSummary),
+            view.findViewById<View>(R.id.actionMood),
             view.findViewById<View>(R.id.actionReminders)
         )
         

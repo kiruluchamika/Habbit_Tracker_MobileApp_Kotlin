@@ -144,7 +144,7 @@ class ModernSettingsFragment : Fragment(R.layout.fragment_settings_modern) {
     private fun setupListeners() {
         // Profile
         layoutViewProfile.setOnClickListener {
-            showProfileEditDialog()
+            navigateToProfile()
         }
 
         // Quiet Hours Time Pickers
@@ -560,5 +560,14 @@ class ModernSettingsFragment : Fragment(R.layout.fragment_settings_modern) {
     private fun getSelectedChipText(chipGroup: ChipGroup): String? {
         val selectedChip = chipGroup.findViewById<Chip>(chipGroup.checkedChipId)
         return selectedChip?.text?.toString()
+    }
+    
+    private fun navigateToProfile() {
+        val profileFragment = com.example.habbittrackerapp.ui.profile.ProfileFragment()
+        parentFragmentManager.beginTransaction()
+            .setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out, android.R.anim.fade_in, android.R.anim.fade_out)
+            .replace(R.id.navHost, profileFragment)
+            .addToBackStack(null)
+            .commit()
     }
 }

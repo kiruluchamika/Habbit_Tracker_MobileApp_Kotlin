@@ -128,6 +128,11 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
     }
     
     private fun setupListeners(view: View) {
+        // Back button
+        view.findViewById<View>(R.id.btnBack).setOnClickListener {
+            parentFragmentManager.popBackStack()
+        }
+        
         // Profile picture click
         view.findViewById<MaterialCardView>(R.id.cardProfilePicture).setOnClickListener {
             showImagePickerDialog()
