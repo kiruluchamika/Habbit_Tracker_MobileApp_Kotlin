@@ -5,26 +5,6 @@
     android:layout_height="match_parent"
     android:background="@drawable/gradient_summary_bg">
 
-    <!-- Back Button -->
-    <com.google.android.material.card.MaterialCardView
-        android:id="@+id/btnBack"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
-        android:layout_margin="16dp"
-        android:clickable="true"
-        android:focusable="true"
-        app:cardBackgroundColor="#FFFFFF"
-        app:cardCornerRadius="24dp"
-        app:cardElevation="8dp"
-        app:rippleColor="#20000000">
-
-        <ImageView
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:layout_gravity="center"
-            android:src="@drawable/ic_back"
-            app:tint="#764ba2" />
-    </com.google.android.material.card.MaterialCardView>
 
     <ScrollView
         android:layout_width="match_parent"
@@ -49,14 +29,43 @@
                 app:cardCornerRadius="28dp"
                 app:cardElevation="0dp">
 
-                <LinearLayout
+                <RelativeLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="@drawable/bg_summary_header"
                     android:elevation="8dp"
-                    android:gravity="center"
-                    android:orientation="vertical"
                     android:padding="32dp">
+
+                    <!-- Back Button -->
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/btnBack"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:layout_alignParentTop="true"
+                        android:layout_alignParentStart="true"
+                        android:layout_marginTop="8dp"
+                        android:clickable="true"
+                        android:focusable="true"
+                        app:cardBackgroundColor="#FFFFFF"
+                        app:cardCornerRadius="24dp"
+                        app:cardElevation="8dp"
+                        app:rippleColor="#20000000">
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:layout_gravity="center"
+                            android:src="@drawable/ic_back"
+                            app:tint="#764ba2" />
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <!-- Center Content -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_centerInParent="true"
+                        android:gravity="center"
+                        android:orientation="vertical">
 
                     <!-- Profile Picture -->
                     <com.google.android.material.card.MaterialCardView
@@ -132,7 +141,8 @@
                         app:cornerRadius="24dp"
                         app:icon="@drawable/ic_edit"
                         app:iconTint="#764ba2" />
-                </LinearLayout>
+                    </LinearLayout>
+                </RelativeLayout>
             </com.google.android.material.card.MaterialCardView>
 
             <!-- Personal Information Section -->

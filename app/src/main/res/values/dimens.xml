@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- FAB positioning -->
+    <dimen name="fab_margin_extra">4dp</dimen>
+    
+    <!-- Navigation bar adjustments -->
+    <dimen name="nav_bar_padding">2dp</dimen>
+</resources>

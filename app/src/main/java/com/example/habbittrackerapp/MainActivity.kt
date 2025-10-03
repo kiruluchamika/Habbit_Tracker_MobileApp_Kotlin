@@ -9,6 +9,8 @@ import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
 import com.example.habbittrackerapp.auth.AuthManager
 import com.example.habbittrackerapp.notifications.NotificationHelper
@@ -84,6 +86,9 @@ class MainActivity : AppCompatActivity(), SummaryFragment.SummaryNavigationListe
         
         // Start breathing animation for neon rings
         startNeonBreathingAnimation()
+        
+        // Adjust FAB position for different devices
+        adjustFabPosition()
     }
     
     private fun requestNotificationPermission() {
@@ -237,6 +242,31 @@ class MainActivity : AppCompatActivity(), SummaryFragment.SummaryNavigationListe
         }
     }
 
+    private fun adjustFabPosition() {
+        // Simple adjustment for different devices
+        bottomNav.post {
+            val fabContainer = findViewById<android.widget.FrameLayout>(R.id.fabContainer)
+            fabContainer?.let { container ->
+                val layoutParams = container.layoutParams as? androidx.coordinatorlayout.widget.CoordinatorLayout.LayoutParams
+                layoutParams?.let { params ->
+                    val extraPadding = resources.getDimensionPixelSize(R.dimen.fab_margin_extra)
+                    
+                    // Use different base margins for different screen densities
+                    val baseMargin = when (resources.displayMetrics.densityDpi) {
+                        android.util.DisplayMetrics.DENSITY_HIGH -> 16.dpToPx() // hdpi devices (Vivo, Redmi) - 2x closer
+                        android.util.DisplayMetrics.DENSITY_XHIGH -> 40.dpToPx() // xhdpi devices (Samsung S24 Ultra)
+                        else -> 40.dpToPx() // default
+                    }
+                    
+                    params.bottomMargin = baseMargin + extraPadding
+                    container.layoutParams = params
+                }
+            }
+        }
+    }
+    
+    private fun Int.dpToPx(): Int = (this * resources.displayMetrics.density).toInt()
+    
     private fun currentFragment(): Fragment? =
         supportFragmentManager.findFragmentById(R.id.navHost)
     
