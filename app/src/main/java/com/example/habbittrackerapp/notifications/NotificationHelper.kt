@@ -200,11 +200,15 @@ class NotificationHelper(private val context: Context) {
         notificationManager.notify(NOTIFICATION_EVENT_BASE + event.id.hashCode(), notification)
     }
     
-    fun sendWeeklyPlannerReminder(slot: WeeklyPlannerSlot) {
+    fun sendWeeklyPlannerReminder(slot: WeeklyPlannerSlot, isBefore: Boolean = true) {
         val dayNames = arrayOf("", "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday")
         val dayName = dayNames[slot.dayOfWeek]
         
-        val title = "${slot.emoji} Starting in 15 minutes!"
+        val title = if (isBefore) {
+            "${slot.emoji} Starting in 15 minutes!"
+        } else {
+            "${slot.emoji} It's time to start!"
+        }
         val subtitle = slot.title
         
         val message = buildString {
@@ -222,7 +226,7 @@ class NotificationHelper(private val context: Context) {
         }
         
         val pendingIntent = PendingIntent.getActivity(
-            context, slot.id.hashCode(), intent,
+            context, slot.id.hashCode() + if (isBefore) 0 else 1, intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         
@@ -243,7 +247,7 @@ class NotificationHelper(private val context: Context) {
             .setDefaults(NotificationCompat.DEFAULT_SOUND)
             .build()
         
-        notificationManager.notify(NOTIFICATION_WEEKLY_BASE + slot.id.hashCode(), notification)
+        notificationManager.notify(NOTIFICATION_WEEKLY_BASE + slot.id.hashCode() + if (isBefore) 0 else 1, notification)
     }
     
     fun sendHabitReminder(habitName: String, habitEmoji: String = "🎯") {
