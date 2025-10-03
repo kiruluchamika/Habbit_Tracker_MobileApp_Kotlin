@@ -105,4 +105,9 @@
     <color name="settings_accent">#F472B6</color>          <!-- Rose Pink -->
     <color name="settings_bg_start">#F3F0FF</color>        <!-- Very Light Purple -->
     <color name="settings_bg_end">#FCE7F3</color>          <!-- Very Light Pink -->
+    
+    <!-- Social Media Colors -->
+    <color name="facebook_blue">#1877F2</color>            <!-- Facebook Blue -->
+    <color name="email_red">#EA4335</color>                <!-- Gmail Red -->
+    <color name="instagram_pink">#E4405F</color>           <!-- Instagram Pink -->
 </resources>
