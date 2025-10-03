@@ -4,6 +4,7 @@ import android.app.AlertDialog
 import android.app.TimePickerDialog
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.widget.LinearLayout
@@ -22,6 +23,7 @@ import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -144,7 +146,7 @@ class ModernSettingsFragment : Fragment(R.layout.fragment_settings_modern) {
     private fun setupListeners() {
         // Profile
         layoutViewProfile.setOnClickListener {
-            showProfileEditDialog()
+            navigateToProfile()
         }
 
         // Quiet Hours Time Pickers
@@ -442,22 +444,55 @@ class ModernSettingsFragment : Fragment(R.layout.fragment_settings_modern) {
     }
 
     private fun showDeveloperInfo() {
-        AlertDialog.Builder(requireContext())
-            .setTitle("About Developer")
-            .setMessage("Digi-Care v1.0.0\n\n" +
-                       "Developed with ❤️ Chami_X_Hetti:\n" +
-                       "• Kotlin & Android\n" +
-                       "• Material Design 3\n" +
-                       "• Modern Architecture\n\n" +
-                       "Features:\n" +
-                       "• Beautiful gradient UI\n" +
-                       "• Smart hydration tracking\n" +
-                       "• Comprehensive habits system\n" +
-                       "• Modern mood journaling\n" +
-                       "• Intelligent notifications\n\n" +
-                       "Thank you for using our app!")
+        val dialogView = layoutInflater.inflate(R.layout.dialog_about_developer, null)
+        
+        // Set up click listeners for contact methods
+        dialogView.findViewById<LinearLayout>(R.id.layoutFacebookContact).setOnClickListener {
+            openFacebookProfile()
+        }
+        
+        dialogView.findViewById<LinearLayout>(R.id.layoutEmailContact).setOnClickListener {
+            openEmailContact()
+        }
+        
+        dialogView.findViewById<LinearLayout>(R.id.layoutInstagramContact).setOnClickListener {
+            openInstagramProfile()
+        }
+        
+        MaterialAlertDialogBuilder(requireContext())
+            .setView(dialogView)
             .setPositiveButton("Close", null)
             .show()
+    }
+    
+    private fun openFacebookProfile() {
+        try {
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://web.facebook.com/kirulu.chamika"))
+            startActivity(intent)
+        } catch (e: Exception) {
+            Toast.makeText(requireContext(), "Unable to open Facebook profile", Toast.LENGTH_SHORT).show()
+        }
+    }
+    
+    private fun openEmailContact() {
+        try {
+            val intent = Intent(Intent.ACTION_SENDTO).apply {
+                data = Uri.parse("mailto:kiruluchamika2002@gmail.com")
+                putExtra(Intent.EXTRA_SUBJECT, "DiGi-Care App Inquiry")
+            }
+            startActivity(intent)
+        } catch (e: Exception) {
+            Toast.makeText(requireContext(), "Unable to open email client", Toast.LENGTH_SHORT).show()
+        }
+    }
+    
+    private fun openInstagramProfile() {
+        try {
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://www.instagram.com/chami_x_mmii/"))
+            startActivity(intent)
+        } catch (e: Exception) {
+            Toast.makeText(requireContext(), "Unable to open Instagram profile", Toast.LENGTH_SHORT).show()
+        }
     }
 
     private fun showSignOutDialog() {
@@ -560,5 +595,14 @@ class ModernSettingsFragment : Fragment(R.layout.fragment_settings_modern) {
     private fun getSelectedChipText(chipGroup: ChipGroup): String? {
         val selectedChip = chipGroup.findViewById<Chip>(chipGroup.checkedChipId)
         return selectedChip?.text?.toString()
+    }
+    
+    private fun navigateToProfile() {
+        val profileFragment = com.example.habbittrackerapp.ui.profile.ProfileFragment()
+        parentFragmentManager.beginTransaction()
+            .setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out, android.R.anim.fade_in, android.R.anim.fade_out)
+            .replace(R.id.navHost, profileFragment)
+            .addToBackStack(null)
+            .commit()
     }
 }
