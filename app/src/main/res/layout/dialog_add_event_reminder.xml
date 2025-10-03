@@ -171,8 +171,9 @@
                 <TextView
                     android:id="@+id/tvSelectedDate"
                     android:text="No date selected"
-                    android:textSize="14sp"
-                    android:textColor="@color/reminder_text_secondary"
+                    android:textSize="15sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/reminder_text_primary"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:drawableStart="@drawable/ic_check"
@@ -227,8 +228,9 @@
                 <TextView
                     android:id="@+id/tvSelectedTime"
                     android:text="10:00"
-                    android:textSize="14sp"
-                    android:textColor="@color/reminder_text_secondary"
+                    android:textSize="15sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/reminder_text_primary"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:drawableStart="@drawable/ic_check"

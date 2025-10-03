@@ -12,6 +12,7 @@ import com.example.habbittrackerapp.data.EventReminder
 import com.google.android.material.card.MaterialCardView
 import java.text.SimpleDateFormat
 import java.util.*
+import java.util.Calendar
 
 class EventRemindersAdapter(
     private val onEditClick: (EventReminder) -> Unit,
@@ -72,7 +73,18 @@ class EventRemindersAdapter(
 
         private fun updateTimeUntil(reminder: EventReminder) {
             val now = System.currentTimeMillis()
-            val eventTime = reminder.date
+            
+            // Calculate actual event time including the time component
+            val eventCalendar = Calendar.getInstance().apply {
+                timeInMillis = reminder.date
+                val timeParts = reminder.time.split(":")
+                set(Calendar.HOUR_OF_DAY, timeParts[0].toInt())
+                set(Calendar.MINUTE, timeParts[1].toInt())
+                set(Calendar.SECOND, 0)
+                set(Calendar.MILLISECOND, 0)
+            }
+            
+            val eventTime = eventCalendar.timeInMillis
             val diff = eventTime - now
             
             when {
@@ -80,13 +92,18 @@ class EventRemindersAdapter(
                     tvTimeUntil.text = "⏰ Past event"
                     tvTimeUntil.setTextColor(itemView.context.getColor(R.color.modern_text_secondary))
                 }
+                diff < 60 * 60 * 1000 -> {
+                    val minutes = (diff / (60 * 1000)).toInt()
+                    tvTimeUntil.text = "⏰ In ${minutes}m"
+                    tvTimeUntil.setTextColor(itemView.context.getColor(R.color.colorPrimary))
+                }
                 diff < 24 * 60 * 60 * 1000 -> {
-                    val hours = diff / (60 * 60 * 1000)
+                    val hours = (diff / (60 * 60 * 1000)).toInt()
                     tvTimeUntil.text = "⏰ In ${hours}h"
                     tvTimeUntil.setTextColor(itemView.context.getColor(R.color.colorPrimary))
                 }
                 else -> {
-                    val days = diff / (24 * 60 * 60 * 1000)
+                    val days = (diff / (24 * 60 * 60 * 1000)).toInt()
                     tvTimeUntil.text = "⏰ In ${days} days"
                     tvTimeUntil.setTextColor(itemView.context.getColor(R.color.modern_text_secondary))
                 }

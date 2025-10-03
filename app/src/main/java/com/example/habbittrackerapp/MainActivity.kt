@@ -368,64 +368,8 @@ class MainActivity : AppCompatActivity(), SummaryFragment.SummaryNavigationListe
             }
         }
         
-        // Inner ring breathing animation
-        val innerScaleX = android.animation.ObjectAnimator.ofFloat(neonRingInner, "scaleX", 1f, 1.15f, 1f).apply {
-            duration = 2000
-            repeatCount = android.animation.ValueAnimator.INFINITE
-            repeatMode = android.animation.ValueAnimator.RESTART
-            interpolator = android.view.animation.AccelerateDecelerateInterpolator()
-        }
-        
-        val innerScaleY = android.animation.ObjectAnimator.ofFloat(neonRingInner, "scaleY", 1f, 1.15f, 1f).apply {
-            duration = 2000
-            repeatCount = android.animation.ValueAnimator.INFINITE
-            repeatMode = android.animation.ValueAnimator.RESTART
-            interpolator = android.view.animation.AccelerateDecelerateInterpolator()
-        }
-        
-        val innerAlpha = android.animation.ObjectAnimator.ofFloat(neonRingInner, "alpha", 0.85f, 0.5f, 0.85f).apply {
-            duration = 2000
-            repeatCount = android.animation.ValueAnimator.INFINITE
-            repeatMode = android.animation.ValueAnimator.RESTART
-            interpolator = android.view.animation.AccelerateDecelerateInterpolator()
-        }
-        
-        // Outer ring breathing animation (slightly different timing for depth)
-        val outerScaleX = android.animation.ObjectAnimator.ofFloat(neonRingOuter, "scaleX", 1f, 1.25f, 1f).apply {
-            duration = 2000
-            repeatCount = android.animation.ValueAnimator.INFINITE
-            repeatMode = android.animation.ValueAnimator.RESTART
-            interpolator = android.view.animation.AccelerateDecelerateInterpolator()
-        }
-        
-        val outerScaleY = android.animation.ObjectAnimator.ofFloat(neonRingOuter, "scaleY", 1f, 1.25f, 1f).apply {
-            duration = 2000
-            repeatCount = android.animation.ValueAnimator.INFINITE
-            repeatMode = android.animation.ValueAnimator.RESTART
-            interpolator = android.view.animation.AccelerateDecelerateInterpolator()
-        }
-        
-        val outerAlpha = android.animation.ObjectAnimator.ofFloat(neonRingOuter, "alpha", 0.7f, 0.3f, 0.7f).apply {
-            duration = 2000
-            repeatCount = android.animation.ValueAnimator.INFINITE
-            repeatMode = android.animation.ValueAnimator.RESTART
-            interpolator = android.view.animation.AccelerateDecelerateInterpolator()
-        }
-        
-        // Start color transitions
+        // Start color transitions only (no scale/breathing effect)
         innerColorAnimator.start()
         outerColorAnimator.start()
-        
-        // Start all inner ring animations together
-        innerScaleX.start()
-        innerScaleY.start()
-        innerAlpha.start()
-        
-        // Start outer ring animations with slight delay for depth effect
-        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
-            outerScaleX.start()
-            outerScaleY.start()
-            outerAlpha.start()
-        }, 200) // 200ms delay for outer ring
     }
 }
