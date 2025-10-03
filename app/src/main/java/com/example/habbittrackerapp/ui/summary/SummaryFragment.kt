@@ -28,6 +28,7 @@ class SummaryFragment : Fragment(R.layout.fragment_summary) {
     private lateinit var prefs: Prefs
     private lateinit var moodStore: MoodStore
     private lateinit var hydrationStore: HydrationStore
+    private lateinit var reminderStore: com.example.habbittrackerapp.data.ReminderStore
     
     private val dateFormat = SimpleDateFormat("MMMM d, yyyy", Locale.getDefault())
     private val timeFormat = SimpleDateFormat("hh:mm a", Locale.getDefault())
@@ -48,12 +49,14 @@ class SummaryFragment : Fragment(R.layout.fragment_summary) {
         prefs = Prefs(requireContext())
         moodStore = MoodStore(requireContext())
         hydrationStore = HydrationStore(requireContext())
+        reminderStore = com.example.habbittrackerapp.data.ReminderStore(requireContext())
         
         initViews(view)
         loadUserInfo(view)
         loadHabitsSummary(view)
         loadMoodSummary(view)
         loadHydrationSummary(view)
+        loadRemindersSummary(view)
         setupCardClicks(view)
         
         // Start time updates
@@ -196,6 +199,27 @@ class SummaryFragment : Fragment(R.layout.fragment_summary) {
         view.findViewById<TextView>(R.id.tvHydrationSubtitle)?.text = subtitle
     }
     
+    private fun loadRemindersSummary(view: View) {
+        val events = reminderStore.getEventReminders()
+        val weeklySlots = reminderStore.getWeeklySlots()
+        
+        val activeEvents = events.count { !it.isCompleted }
+        val activeWeeklyPlans = weeklySlots.count { it.isActive }
+        
+        // Animate numbers
+        animateNumber(view.findViewById(R.id.tvEventsCount), activeEvents)
+        animateNumber(view.findViewById(R.id.tvWeeklyPlansCount), activeWeeklyPlans)
+        
+        // Update subtitle
+        val subtitle = when {
+            activeEvents == 0 && activeWeeklyPlans == 0 -> "Add your first reminder"
+            activeEvents + activeWeeklyPlans >= 10 -> "Fully scheduled! 📅"
+            activeEvents + activeWeeklyPlans >= 5 -> "Good planning! 👍"
+            else -> "Stay on schedule"
+        }
+        view.findViewById<TextView>(R.id.tvRemindersSubtitle)?.text = subtitle
+    }
+    
     private fun animateNumber(textView: TextView?, targetValue: Int, suffix: String = "") {
         textView?.let { tv ->
             val animator = android.animation.ValueAnimator.ofInt(0, targetValue)
@@ -210,10 +234,10 @@ class SummaryFragment : Fragment(R.layout.fragment_summary) {
     }
     
     private fun setupCardClicks(view: View) {
-        // Reminder button click with animation
-        view.findViewById<MaterialCardView>(R.id.btnReminders)?.setOnClickListener { button ->
+        // Profile button click with animation
+        view.findViewById<MaterialCardView>(R.id.btnProfile)?.setOnClickListener { button ->
             animateButtonClick(button) {
-                navigateToReminders()
+                navigateToSettings()
             }
         }
         
@@ -235,6 +259,13 @@ class SummaryFragment : Fragment(R.layout.fragment_summary) {
         view.findViewById<MaterialCardView>(R.id.cardHydrationSummary)?.setOnClickListener { card ->
             animateCardClick(card) {
                 navigateToHydration()
+            }
+        }
+        
+        // Reminders card click with animation
+        view.findViewById<MaterialCardView>(R.id.cardRemindersSummary)?.setOnClickListener { card ->
+            animateCardClick(card) {
+                navigateToReminders()
             }
         }
     }
@@ -282,7 +313,8 @@ class SummaryFragment : Fragment(R.layout.fragment_summary) {
             container.getChildAt(0), // Header
             view.findViewById(R.id.cardHabitsSummary),
             view.findViewById(R.id.cardMoodSummary),
-            view.findViewById(R.id.cardHydrationSummary)
+            view.findViewById(R.id.cardHydrationSummary),
+            view.findViewById(R.id.cardRemindersSummary)
         )
         
         cards.forEachIndexed { index, card ->
@@ -334,6 +366,16 @@ class SummaryFragment : Fragment(R.layout.fragment_summary) {
     
     private fun navigateToReminders() {
         (activity as? SummaryNavigationListener)?.onNavigateToReminders()
+    }
+    
+    private fun navigateToSettings() {
+        // Navigate to profile page
+        val profileFragment = com.example.habbittrackerapp.ui.profile.ProfileFragment()
+        parentFragmentManager.beginTransaction()
+            .setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out)
+            .replace(R.id.navHost, profileFragment)
+            .addToBackStack(null)
+            .commit()
     }
     
     // Interface for navigation
