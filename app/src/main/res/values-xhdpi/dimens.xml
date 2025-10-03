@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- FAB positioning for xhdpi devices (Samsung S24 Ultra) -->
+    <dimen name="fab_margin_extra">4dp</dimen>
+</resources>

@@ -1,0 +1,241 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="24dp">
+
+    <!-- Header Section -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginBottom="20dp">
+
+        <!-- Developer Avatar -->
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/ivDeveloperAvatar"
+            android:layout_width="60dp"
+            android:layout_height="60dp"
+            android:src="@drawable/developer"
+            android:scaleType="centerCrop"
+            app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay.App.CornerSize50Percent"
+            android:contentDescription="Developer Avatar" />
+
+        <!-- Developer Info -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:layout_marginStart="16dp">
+
+            <TextView
+                android:text="Chami_X_Hetti"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                android:textColor="@color/modern_text_primary"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+
+            <TextView
+                android:text="Mobile App Developer"
+                android:textSize="14sp"
+                android:textColor="@color/modern_text_secondary"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp" />
+
+            <TextView
+                android:text="DiGi-Care v1.8"
+                android:textSize="12sp"
+                android:textColor="@color/colorPrimary"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp" />
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+    <!-- Contact Section -->
+    <TextView
+        android:text="Contact Information"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        android:textColor="@color/modern_text_primary"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="12dp" />
+
+    <!-- Facebook Contact -->
+    <LinearLayout
+        android:id="@+id/layoutFacebookContact"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:padding="12dp"
+        android:background="@drawable/contact_item_background"
+        android:clickable="true"
+        android:focusable="true"
+        android:layout_marginBottom="8dp">
+
+        <ImageView
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:src="@drawable/ic_facebook"
+            app:tint="@color/facebook_blue" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:layout_marginStart="12dp">
+
+            <TextView
+                android:text="Facebook"
+                android:textSize="14sp"
+                android:textColor="@color/modern_text_primary"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+
+            <TextView
+                android:text="kirulu.chamika"
+                android:textSize="12sp"
+                android:textColor="@color/modern_text_secondary"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+
+        </LinearLayout>
+
+        <ImageView
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:src="@drawable/ic_external_link"
+            app:tint="@color/modern_text_secondary" />
+
+    </LinearLayout>
+
+    <!-- Email Contact -->
+    <LinearLayout
+        android:id="@+id/layoutEmailContact"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:padding="12dp"
+        android:background="@drawable/contact_item_background"
+        android:clickable="true"
+        android:focusable="true"
+        android:layout_marginBottom="8dp">
+
+        <ImageView
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:src="@drawable/ic_email"
+            app:tint="@color/email_red" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:layout_marginStart="12dp">
+
+            <TextView
+                android:text="Email"
+                android:textSize="14sp"
+                android:textColor="@color/modern_text_primary"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+
+            <TextView
+                android:text="kiruluchamika2002@gmail.com"
+                android:textSize="12sp"
+                android:textColor="@color/modern_text_secondary"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+
+        </LinearLayout>
+
+        <ImageView
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:src="@drawable/ic_external_link"
+            app:tint="@color/modern_text_secondary" />
+
+    </LinearLayout>
+
+    <!-- Instagram Contact -->
+    <LinearLayout
+        android:id="@+id/layoutInstagramContact"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:padding="12dp"
+        android:background="@drawable/contact_item_background"
+        android:clickable="true"
+        android:focusable="true"
+        android:layout_marginBottom="20dp">
+
+        <ImageView
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:src="@drawable/ic_instagram"
+            app:tint="@color/instagram_pink" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:layout_marginStart="12dp">
+
+            <TextView
+                android:text="Instagram"
+                android:textSize="14sp"
+                android:textColor="@color/modern_text_primary"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+
+            <TextView
+                android:text="@chami_x_mmii"
+                android:textSize="12sp"
+                android:textColor="@color/modern_text_secondary"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+
+        </LinearLayout>
+
+        <ImageView
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:src="@drawable/ic_external_link"
+            app:tint="@color/modern_text_secondary" />
+
+    </LinearLayout>
+
+    <!-- App Info Section -->
+    <TextView
+        android:text="About DiGi-Care"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        android:textColor="@color/modern_text_primary"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="12dp" />
+
+    <TextView
+        android:text="A comprehensive health and wellness tracking app designed to help you build better habits, stay hydrated, and maintain your mental well-being.\n\nBuilt with modern Android development practices and Material Design 3 principles."
+        android:textSize="14sp"
+        android:textColor="@color/modern_text_secondary"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:lineSpacingExtra="4dp" />
+
+</LinearLayout>
