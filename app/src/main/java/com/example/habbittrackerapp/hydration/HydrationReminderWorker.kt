@@ -95,20 +95,19 @@ class HydrationReminderWorker(
         private fun calculateInitialDelay(settings: HydrationSettings): Long {
             val calendar = Calendar.getInstance()
             val currentHour = calendar.get(Calendar.HOUR_OF_DAY)
-            val currentMinute = calendar.get(Calendar.MINUTE)
             
-            // If current time is before start time, delay until start time
-            if (currentHour < settings.startTime) {
-                calendar.set(Calendar.HOUR_OF_DAY, settings.startTime)
-                calendar.set(Calendar.MINUTE, 0)
-                calendar.set(Calendar.SECOND, 0)
-                return calendar.timeInMillis - System.currentTimeMillis()
+            // Check if we're currently in quiet hours
+            val isInQuietHours = if (settings.startTime > settings.endTime) {
+                // Quiet hours span across midnight (e.g., 22:00 to 8:00)
+                currentHour >= settings.startTime || currentHour < settings.endTime
+            } else {
+                // Quiet hours are within the same day
+                currentHour >= settings.startTime && currentHour < settings.endTime
             }
             
-            // If current time is after end time, delay until start time tomorrow
-            if (currentHour >= settings.endTime) {
-                calendar.add(Calendar.DAY_OF_YEAR, 1)
-                calendar.set(Calendar.HOUR_OF_DAY, settings.startTime)
+            if (isInQuietHours) {
+                // If we're in quiet hours, wait until quiet hours end
+                calendar.set(Calendar.HOUR_OF_DAY, settings.endTime)
                 calendar.set(Calendar.MINUTE, 0)
                 calendar.set(Calendar.SECOND, 0)
                 return calendar.timeInMillis - System.currentTimeMillis()
@@ -169,8 +168,12 @@ class HydrationReminderWorker(
             // Schedule next reminder after the interval
             settings.reminderInterval.toLong() * 60 * 1000 // Convert minutes to milliseconds
         } else {
-            // If outside active hours, wait until tomorrow's start time
-            calculateInitialDelay(settings)
+            // If in quiet hours, wait until quiet hours end
+            val calendar = Calendar.getInstance()
+            calendar.set(Calendar.HOUR_OF_DAY, settings.endTime)
+            calendar.set(Calendar.MINUTE, 0)
+            calendar.set(Calendar.SECOND, 0)
+            calendar.timeInMillis - System.currentTimeMillis()
         }
         
         val workRequest = OneTimeWorkRequestBuilder<HydrationReminderWorker>()
@@ -190,7 +193,18 @@ class HydrationReminderWorker(
     private fun shouldSendNotification(settings: HydrationSettings): Boolean {
         val calendar = Calendar.getInstance()
         val currentHour = calendar.get(Calendar.HOUR_OF_DAY)
-        return currentHour >= settings.startTime && currentHour < settings.endTime
+        
+        // Check if we're in quiet hours (when we should NOT send notifications)
+        val isInQuietHours = if (settings.startTime > settings.endTime) {
+            // Quiet hours span across midnight (e.g., 22:00 to 8:00)
+            currentHour >= settings.startTime || currentHour < settings.endTime
+        } else {
+            // Quiet hours are within the same day
+            currentHour >= settings.startTime && currentHour < settings.endTime
+        }
+        
+        // Send notification if we're NOT in quiet hours
+        return !isInQuietHours
     }
     
     private fun sendHydrationReminder() {

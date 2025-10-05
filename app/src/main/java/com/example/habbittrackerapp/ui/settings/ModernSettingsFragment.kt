@@ -263,6 +263,11 @@ class ModernSettingsFragment : Fragment(R.layout.fragment_settings_modern) {
     }
 
     private fun saveSettings() {
+        // Validate hydration settings before saving
+        val dailyGoal = validateDailyGoal()
+        val quickPreset1 = validateQuickPreset(etPreset1.text.toString(), "Small preset", 250)
+        val quickPreset2 = validateQuickPreset(etPreset2.text.toString(), "Large preset", 500)
+        
         currentSettings = AppSettings(
             userName = currentSettings.userName,
             userEmail = currentSettings.userEmail,
@@ -275,9 +280,9 @@ class ModernSettingsFragment : Fragment(R.layout.fragment_settings_modern) {
             notificationVibrate = switchVibrate.isChecked,
             snoozeDefault = getSelectedSnooze(),
             
-            dailyGoal = etDailyGoal.text.toString().toIntOrNull() ?: 2000,
-            quickPreset1 = etPreset1.text.toString().toIntOrNull() ?: 250,
-            quickPreset2 = etPreset2.text.toString().toIntOrNull() ?: 500,
+            dailyGoal = dailyGoal,
+            quickPreset1 = quickPreset1,
+            quickPreset2 = quickPreset2,
             units = getSelectedChipText(chipGroupUnits) ?: "ml",
             
             habitTarget = etHabitTarget.text.toString().toIntOrNull() ?: 5,
@@ -285,7 +290,7 @@ class ModernSettingsFragment : Fragment(R.layout.fragment_settings_modern) {
             streakProtection = switchStreakProtection.isChecked,
             
             moodPromptEnabled = switchMoodPrompt.isChecked,
-            moodPromptTime = currentSettings.moodPromptTime,
+            moodPromptTime = extractTimeFromMoodPromptText(),
             emojiSet = getSelectedChipText(chipGroupEmojiSet) ?: "Classic",
             privacyMode = switchPrivacyMode.isChecked,
             
@@ -295,6 +300,58 @@ class ModernSettingsFragment : Fragment(R.layout.fragment_settings_modern) {
         
         settingsStore.saveSettings(currentSettings)
         syncHydrationSettings()
+    }
+    
+    private fun validateDailyGoal(): Int {
+        val input = etDailyGoal.text.toString()
+        val value = input.toIntOrNull()
+        
+        return when {
+            input.isBlank() -> {
+                etDailyGoal.setText("2000")
+                2000
+            }
+            value == null -> {
+                etDailyGoal.error = "Please enter a valid number"
+                etDailyGoal.setText("2000")
+                2000
+            }
+            value < 500 -> {
+                etDailyGoal.error = "Daily goal should be at least 500ml"
+                etDailyGoal.setText("500")
+                500
+            }
+            value > 10000 -> {
+                etDailyGoal.error = "Daily goal should not exceed 10000ml"
+                etDailyGoal.setText("10000")
+                10000
+            }
+            else -> {
+                etDailyGoal.error = null
+                value
+            }
+        }
+    }
+    
+    private fun validateQuickPreset(input: String, fieldName: String, defaultValue: Int): Int {
+        val value = input.toIntOrNull()
+        
+        return when {
+            input.isBlank() -> defaultValue
+            value == null -> {
+                Toast.makeText(requireContext(), "$fieldName: Please enter a valid number", Toast.LENGTH_SHORT).show()
+                defaultValue
+            }
+            value < 10 -> {
+                Toast.makeText(requireContext(), "$fieldName: Should be at least 10ml", Toast.LENGTH_SHORT).show()
+                10
+            }
+            value > 2000 -> {
+                Toast.makeText(requireContext(), "$fieldName: Should not exceed 2000ml", Toast.LENGTH_SHORT).show()
+                2000
+            }
+            else -> value
+        }
     }
 
     private fun syncHydrationSettings() {
@@ -313,17 +370,32 @@ class ModernSettingsFragment : Fragment(R.layout.fragment_settings_modern) {
         // Reschedule notifications with new settings
         if (currentSettings.hydrationRemindersEnabled) {
             com.example.habbittrackerapp.hydration.HydrationReminderWorker.scheduleReminders(requireContext())
-            
-            // Show test notification for immediate feedback
-            if (currentSettings.reminderInterval <= 5) { // For short intervals, show test notification
-                sendTestNotification()
-            }
         } else {
             com.example.habbittrackerapp.hydration.HydrationReminderWorker.cancelReminders(requireContext())
         }
         
         // Show feedback to user
         Toast.makeText(requireContext(), "Settings saved!", Toast.LENGTH_SHORT).show()
+        
+        // Add visual feedback for better UX
+        showSaveIndicator()
+    }
+    
+    companion object {
+        fun convertMlToFlOz(ml: Int): Double {
+            return ml * 0.033814
+        }
+        
+        fun convertFlOzToMl(flOz: Double): Int {
+            return (flOz / 0.033814).toInt()
+        }
+        
+        fun formatAmount(amount: Int, units: String): String {
+            return when (units) {
+                "fl oz" -> String.format("%.1f fl oz", convertMlToFlOz(amount))
+                else -> "$amount ml"
+            }
+        }
     }
     
     private fun sendTestNotification() {
@@ -595,6 +667,20 @@ class ModernSettingsFragment : Fragment(R.layout.fragment_settings_modern) {
     private fun getSelectedChipText(chipGroup: ChipGroup): String? {
         val selectedChip = chipGroup.findViewById<Chip>(chipGroup.checkedChipId)
         return selectedChip?.text?.toString()
+    }
+    
+    private fun extractTimeFromMoodPromptText(): String {
+        val text = tvMoodPromptTime.text.toString()
+        return if (text.startsWith("Remind me at ")) {
+            text.substring("Remind me at ".length)
+        } else {
+            currentSettings.moodPromptTime
+        }
+    }
+    
+    private fun showSaveIndicator() {
+        // Simple visual feedback - the Toast message is sufficient
+        // This method can be expanded later for more sophisticated UI feedback
     }
     
     private fun navigateToProfile() {

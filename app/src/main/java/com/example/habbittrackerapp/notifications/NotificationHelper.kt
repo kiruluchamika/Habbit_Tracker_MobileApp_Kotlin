@@ -34,9 +34,30 @@ class NotificationHelper(private val context: Context) {
     }
     
     private val notificationManager = NotificationManagerCompat.from(context)
+    private val settingsStore = com.example.habbittrackerapp.data.SettingsStore(context)
     
     init {
         createNotificationChannels()
+    }
+    
+    private fun getNotificationSettings(): com.example.habbittrackerapp.data.AppSettings {
+        return settingsStore.loadSettings()
+    }
+    
+    private fun createNotificationBuilder(channelId: String): NotificationCompat.Builder {
+        val settings = getNotificationSettings()
+        val builder = NotificationCompat.Builder(context, channelId)
+        
+        // Apply sound and vibrate settings
+        if (settings.notificationSound) {
+            builder.setDefaults(NotificationCompat.DEFAULT_SOUND)
+        }
+        
+        if (settings.notificationVibrate) {
+            builder.setVibrate(longArrayOf(0, 500, 200, 500))
+        }
+        
+        return builder
     }
     
     private fun createNotificationChannels() {
@@ -125,7 +146,7 @@ class NotificationHelper(private val context: Context) {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         
-        val notification = NotificationCompat.Builder(context, CHANNEL_HYDRATION)
+        val notification = createNotificationBuilder(CHANNEL_HYDRATION)
             .setSmallIcon(R.drawable.ic_hydration)
             .setContentTitle(title)
             .setContentText(message)
@@ -188,7 +209,7 @@ class NotificationHelper(private val context: Context) {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         
-        val notification = NotificationCompat.Builder(context, CHANNEL_EVENTS)
+        val notification = createNotificationBuilder(CHANNEL_EVENTS)
             .setSmallIcon(R.drawable.ic_calendar)
             .setContentTitle(title)
             .setContentText(message)
@@ -197,8 +218,6 @@ class NotificationHelper(private val context: Context) {
             .setAutoCancel(true)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_EVENT)
-            .setVibrate(longArrayOf(0, 500, 200, 500))
-            .setDefaults(NotificationCompat.DEFAULT_SOUND)
             .build()
         
         notificationManager.notify(NOTIFICATION_EVENT_BASE + event.id.hashCode(), notification)
@@ -253,7 +272,7 @@ class NotificationHelper(private val context: Context) {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         
-        val notification = NotificationCompat.Builder(context, CHANNEL_WEEKLY)
+        val notification = createNotificationBuilder(CHANNEL_WEEKLY)
             .setSmallIcon(R.drawable.ic_calendar)
             .setContentTitle(title)
             .setContentText(subtitle)
@@ -266,8 +285,6 @@ class NotificationHelper(private val context: Context) {
             .setAutoCancel(true)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
-            .setVibrate(longArrayOf(0, 300, 200, 300))
-            .setDefaults(NotificationCompat.DEFAULT_SOUND)
             .build()
         
         notificationManager.notify(NOTIFICATION_WEEKLY_BASE + slot.id.hashCode() + if (isBefore) 0 else 1, notification)
@@ -287,7 +304,7 @@ class NotificationHelper(private val context: Context) {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         
-        val notification = NotificationCompat.Builder(context, CHANNEL_HABITS)
+        val notification = createNotificationBuilder(CHANNEL_HABITS)
             .setSmallIcon(R.drawable.ic_habits)
             .setContentTitle(title)
             .setContentText(message)
@@ -314,7 +331,7 @@ class NotificationHelper(private val context: Context) {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         
-        val notification = NotificationCompat.Builder(context, CHANNEL_GENERAL)
+        val notification = createNotificationBuilder(CHANNEL_GENERAL)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(title)
             .setContentText(message)
