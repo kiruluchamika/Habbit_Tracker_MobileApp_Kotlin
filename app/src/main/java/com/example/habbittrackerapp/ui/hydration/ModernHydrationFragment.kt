@@ -173,7 +173,9 @@ class ModernHydrationFragment : Fragment(R.layout.fragment_hydration_modern) {
     }
     
     private fun setupRecyclerView() {
-        activityAdapter = HydrationActivityAdapter()
+        activityAdapter = HydrationActivityAdapter { entry ->
+            showDeleteConfirmation(entry)
+        }
         rvTodayActivity.layoutManager = LinearLayoutManager(context)
         rvTodayActivity.adapter = activityAdapter
     }
@@ -195,6 +197,9 @@ class ModernHydrationFragment : Fragment(R.layout.fragment_hydration_modern) {
         
         // Enhanced water addition animation
         animateWaterAddition(amount)
+        
+        // Show undo option
+        showUndoOption(entry)
     }
     
     private fun refreshUI() {
@@ -342,6 +347,41 @@ class ModernHydrationFragment : Fragment(R.layout.fragment_hydration_modern) {
             }
             .setNegativeButton("Cancel", null)
             .show()
+    }
+    
+    private fun showDeleteConfirmation(entry: HydrationEntry) {
+        AlertDialog.Builder(requireContext())
+            .setTitle("Delete Entry")
+            .setMessage("Are you sure you want to delete this ${entry.amount}ml water entry?")
+            .setPositiveButton("Delete") { _, _ ->
+                deleteEntry(entry)
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+    
+    private fun deleteEntry(entry: HydrationEntry) {
+        store.deleteEntry(entry.id)
+        refreshUI()
+        
+        // Update widget in real-time
+        WidgetUpdateHelper.updateAllWidgets(requireContext())
+        
+        // Show confirmation
+        Toast.makeText(requireContext(), "Entry deleted successfully", Toast.LENGTH_SHORT).show()
+    }
+    
+    private fun showUndoOption(entry: HydrationEntry) {
+        val snackbar = com.google.android.material.snackbar.Snackbar.make(
+            requireView(),
+            "Added ${entry.amount}ml water",
+            com.google.android.material.snackbar.Snackbar.LENGTH_LONG
+        )
+        snackbar.setAction("UNDO") {
+            deleteEntry(entry)
+        }
+        snackbar.setActionTextColor(requireContext().getColor(R.color.colorPrimary))
+        snackbar.show()
     }
     
     private fun showSettingsDialog() {

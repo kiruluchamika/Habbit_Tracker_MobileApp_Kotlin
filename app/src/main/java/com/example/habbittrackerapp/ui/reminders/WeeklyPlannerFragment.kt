@@ -281,4 +281,61 @@ class WeeklyPlannerFragment : Fragment(R.layout.fragment_weekly_planner_cards) {
     fun showAddSlotDialog() {
         showAddEditDialog()
     }
+    
+    // Debug method to test weekly reminders
+    fun testWeeklyReminders() {
+        android.util.Log.d("WeeklyPlanner", "🧪 Testing weekly reminders...")
+        
+        // Force reschedule all weekly reminders
+        scheduler.forceRescheduleWeeklyReminders()
+        
+        // Show a test notification immediately
+        val slots = store.getWeeklySlots()
+        if (slots.isNotEmpty()) {
+            val firstSlot = slots.first()
+            android.util.Log.d("WeeklyPlanner", "🧪 Sending test notification for slot: ${firstSlot.title}")
+            
+            // Send a test notification
+            val notificationHelper = com.example.habbittrackerapp.notifications.NotificationHelper(requireContext())
+            notificationHelper.sendWeeklyPlannerReminder(firstSlot, isBefore = true)
+        } else {
+            android.util.Log.d("WeeklyPlanner", "🧪 No weekly slots found to test")
+        }
+    }
+    
+    // Debug method to create a test weekly slot for immediate testing
+    fun createTestWeeklySlot() {
+        android.util.Log.d("WeeklyPlanner", "🧪 Creating test weekly slot...")
+        
+        val calendar = java.util.Calendar.getInstance()
+        val currentDay = calendar.get(java.util.Calendar.DAY_OF_WEEK)
+        val currentHour = calendar.get(java.util.Calendar.HOUR_OF_DAY)
+        val currentMinute = calendar.get(java.util.Calendar.MINUTE)
+        
+        // Create a slot for today, 2 minutes from now
+        val testTime = String.format("%02d:%02d", currentHour, (currentMinute + 2) % 60)
+        
+        val testSlot = WeeklyPlannerSlot(
+            title = "Test Weekly Reminder",
+            description = "This is a test reminder to verify notifications work",
+            emoji = "🧪",
+            dayOfWeek = currentDay,
+            startTime = testTime,
+            endTime = String.format("%02d:%02d", currentHour, (currentMinute + 32) % 60),
+            category = SlotCategory.PERSONAL,
+            isActive = true
+        )
+        
+        android.util.Log.d("WeeklyPlanner", "🧪 Created test slot: ${testSlot.title} for day ${testSlot.dayOfWeek} at ${testSlot.startTime}")
+        
+        store.saveWeeklySlot(testSlot)
+        scheduler.scheduleWeeklySlot(testSlot)
+        
+        // Send immediate test notification
+        val notificationHelper = com.example.habbittrackerapp.notifications.NotificationHelper(requireContext())
+        notificationHelper.sendWeeklyPlannerReminder(testSlot, isBefore = true)
+        
+        android.util.Log.d("WeeklyPlanner", "🧪 Test slot created and scheduled!")
+        loadSlots()
+    }
 }

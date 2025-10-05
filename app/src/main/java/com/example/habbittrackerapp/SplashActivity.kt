@@ -30,8 +30,8 @@ class SplashActivity : AppCompatActivity() {
                     startActivity(Intent(this, MainActivity::class.java))
                 }
                 else -> {
-                    // User needs to sign in
-                    startActivity(Intent(this, SignInActivity::class.java))
+                    // User needs to sign in - show welcome screen first
+                    startActivity(Intent(this, WelcomeActivity::class.java))
                 }
             }
             finish()

@@ -90,9 +90,8 @@ class ReminderStore(context: Context) {
 
     fun getTodaysSlots(): List<WeeklyPlannerSlot> {
         val calendar = Calendar.getInstance()
-        var dayOfWeek = calendar.get(Calendar.DAY_OF_WEEK)
-        // Convert Sunday=1, Monday=2... to Monday=1, Sunday=7
-        dayOfWeek = if (dayOfWeek == 1) 7 else dayOfWeek - 1
+        val dayOfWeek = calendar.get(Calendar.DAY_OF_WEEK) // 1=Sunday, 2=Monday, ..., 7=Saturday
+        // WeeklyPlannerSlot uses the same format as Calendar: 1=Sunday, 2=Monday, ..., 7=Saturday
         return getSlotsForDay(dayOfWeek)
     }
 
