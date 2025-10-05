@@ -19,33 +19,7 @@ With a clean UI, smart reminders, and insightful analytics, Digi-Care empowers y
 - ✅ **Personalized Settings** – Customize preferences for a better experience.  
 
 ---
-## 📸 Main View Screenshots  
 
-<p align="center">
-  <table>
-    <tr>
-      <td align="center">
-        <img src="./Digi-Care sample images/logo.png" width="220"/><br/>
-        <sub>App Logo</sub>
-      </td>
-      <td align="center">
-        <img src="./Digi-Care sample images/signin.png" width="220"/><br/>
-        <sub>Sign In</sub>
-      </td>
-      <td align="center">
-        <img src="./Digi-Care sample images/home.png" width="220"/><br/>
-        <sub>Home Screen</sub>
-      </td>
-      <td align="center">
-        <img src="./Digi-Care sample images/profile.png" width="220"/><br/>
-        <sub>User Profile</sub>
-      </td>
-    </tr>
-  </table>
-</p>
-
-
----
 ## 📸 Main Functions Screenshots  
 
 <p align="center">
