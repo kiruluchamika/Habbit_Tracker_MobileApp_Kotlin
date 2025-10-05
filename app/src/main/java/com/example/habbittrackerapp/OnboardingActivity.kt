@@ -74,7 +74,7 @@ class OnboardingActivity : AppCompatActivity() {
     private fun completeOnboarding() {
         getSharedPreferences("digicare_prefs", MODE_PRIVATE)
             .edit().putBoolean("first_run", false).apply()
-        startActivity(Intent(this, SignInActivity::class.java)) // or MainActivity
+        startActivity(Intent(this, WelcomeActivity::class.java))
         finish()
     }
 
