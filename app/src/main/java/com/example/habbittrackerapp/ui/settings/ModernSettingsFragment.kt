@@ -35,6 +35,7 @@ class ModernSettingsFragment : Fragment(R.layout.fragment_settings_modern) {
     private lateinit var hydrationStore: HydrationStore
     private lateinit var auth: AuthManager
     private lateinit var currentSettings: AppSettings
+    private var isInitialLoad = true
 
     // Profile Views
     private lateinit var layoutViewProfile: LinearLayout
@@ -176,6 +177,16 @@ class ModernSettingsFragment : Fragment(R.layout.fragment_settings_modern) {
                 saveSettings()
             }
         }
+        
+        // Allow clicking on mood prompt time to change it
+        tvMoodPromptTime.setOnClickListener {
+            if (switchMoodPrompt.isChecked) {
+                showTimePicker("Mood Prompt Time") { time ->
+                    tvMoodPromptTime.text = "Remind me at $time"
+                    saveSettings()
+                }
+            }
+        }
 
         // Save settings on any change
         setupAutoSaveListeners()
@@ -194,30 +205,62 @@ class ModernSettingsFragment : Fragment(R.layout.fragment_settings_modern) {
 
     private fun setupAutoSaveListeners() {
         // All switches
-        switchHydrationReminders.setOnCheckedChangeListener { _, _ -> saveSettings() }
-        switchSound.setOnCheckedChangeListener { _, _ -> saveSettings() }
-        switchVibrate.setOnCheckedChangeListener { _, _ -> saveSettings() }
-        switchStreakProtection.setOnCheckedChangeListener { _, _ -> saveSettings() }
-        switchPrivacyMode.setOnCheckedChangeListener { _, _ -> saveSettings() }
-        switchWidget.setOnCheckedChangeListener { _, _ -> saveSettings() }
-        switchQuickTile.setOnCheckedChangeListener { _, _ -> saveSettings() }
+        switchHydrationReminders.setOnCheckedChangeListener { _, _ -> 
+            if (!isInitialLoad) saveSettings() 
+        }
+        switchSound.setOnCheckedChangeListener { _, _ -> 
+            if (!isInitialLoad) saveSettings() 
+        }
+        switchVibrate.setOnCheckedChangeListener { _, _ -> 
+            if (!isInitialLoad) saveSettings() 
+        }
+        switchStreakProtection.setOnCheckedChangeListener { _, _ -> 
+            if (!isInitialLoad) saveSettings() 
+        }
+        switchPrivacyMode.setOnCheckedChangeListener { _, _ -> 
+            if (!isInitialLoad) saveSettings() 
+        }
+        switchWidget.setOnCheckedChangeListener { _, _ -> 
+            if (!isInitialLoad) saveSettings() 
+        }
+        switchQuickTile.setOnCheckedChangeListener { _, _ -> 
+            if (!isInitialLoad) saveSettings() 
+        }
 
         // All chip groups
         chipGroupInterval.setOnCheckedStateChangeListener { _, _ -> 
             handleIntervalSelection()
-            saveSettings()
+            if (!isInitialLoad) saveSettings()
         }
-        chipGroupSnooze.setOnCheckedStateChangeListener { _, _ -> saveSettings() }
-        chipGroupUnits.setOnCheckedStateChangeListener { _, _ -> saveSettings() }
-        chipGroupWeekStart.setOnCheckedStateChangeListener { _, _ -> saveSettings() }
-        chipGroupEmojiSet.setOnCheckedStateChangeListener { _, _ -> saveSettings() }
+        chipGroupSnooze.setOnCheckedStateChangeListener { _, _ -> 
+            if (!isInitialLoad) saveSettings() 
+        }
+        chipGroupUnits.setOnCheckedStateChangeListener { _, _ -> 
+            if (!isInitialLoad) saveSettings() 
+        }
+        chipGroupWeekStart.setOnCheckedStateChangeListener { _, _ -> 
+            if (!isInitialLoad) saveSettings() 
+        }
+        chipGroupEmojiSet.setOnCheckedStateChangeListener { _, _ -> 
+            if (!isInitialLoad) saveSettings() 
+        }
 
         // Text fields - save when focus is lost
-        etDailyGoal.setOnFocusChangeListener { _, hasFocus -> if (!hasFocus) saveSettings() }
-        etPreset1.setOnFocusChangeListener { _, hasFocus -> if (!hasFocus) saveSettings() }
-        etPreset2.setOnFocusChangeListener { _, hasFocus -> if (!hasFocus) saveSettings() }
-        etHabitTarget.setOnFocusChangeListener { _, hasFocus -> if (!hasFocus) saveSettings() }
-        etCustomInterval.setOnFocusChangeListener { _, hasFocus -> if (!hasFocus) saveSettings() }
+        etDailyGoal.setOnFocusChangeListener { _, hasFocus -> 
+            if (!hasFocus && !isInitialLoad) saveSettings() 
+        }
+        etPreset1.setOnFocusChangeListener { _, hasFocus -> 
+            if (!hasFocus && !isInitialLoad) saveSettings() 
+        }
+        etPreset2.setOnFocusChangeListener { _, hasFocus -> 
+            if (!hasFocus && !isInitialLoad) saveSettings() 
+        }
+        etHabitTarget.setOnFocusChangeListener { _, hasFocus -> 
+            if (!hasFocus && !isInitialLoad) saveSettings() 
+        }
+        etCustomInterval.setOnFocusChangeListener { _, hasFocus -> 
+            if (!hasFocus && !isInitialLoad) saveSettings() 
+        }
     }
 
     private fun loadCurrentSettings() {
@@ -260,6 +303,9 @@ class ModernSettingsFragment : Fragment(R.layout.fragment_settings_modern) {
         // Widgets & Quick Actions
         switchWidget.isChecked = currentSettings.homeScreenWidget
         switchQuickTile.isChecked = currentSettings.quickSettingsTile
+        
+        // Mark initial load as complete
+        isInitialLoad = false
     }
 
     private fun saveSettings() {
@@ -267,6 +313,7 @@ class ModernSettingsFragment : Fragment(R.layout.fragment_settings_modern) {
         val dailyGoal = validateDailyGoal()
         val quickPreset1 = validateQuickPreset(etPreset1.text.toString(), "Small preset", 250)
         val quickPreset2 = validateQuickPreset(etPreset2.text.toString(), "Large preset", 500)
+        val habitTarget = validateHabitTarget()
         
         currentSettings = AppSettings(
             userName = currentSettings.userName,
@@ -285,7 +332,7 @@ class ModernSettingsFragment : Fragment(R.layout.fragment_settings_modern) {
             quickPreset2 = quickPreset2,
             units = getSelectedChipText(chipGroupUnits) ?: "ml",
             
-            habitTarget = etHabitTarget.text.toString().toIntOrNull() ?: 5,
+            habitTarget = habitTarget,
             weekStartsOn = getSelectedChipText(chipGroupWeekStart) ?: "Monday",
             streakProtection = switchStreakProtection.isChecked,
             
@@ -351,6 +398,37 @@ class ModernSettingsFragment : Fragment(R.layout.fragment_settings_modern) {
                 2000
             }
             else -> value
+        }
+    }
+    
+    private fun validateHabitTarget(): Int {
+        val input = etHabitTarget.text.toString()
+        val value = input.toIntOrNull()
+        
+        return when {
+            input.isBlank() -> {
+                etHabitTarget.setText("5")
+                5
+            }
+            value == null -> {
+                etHabitTarget.error = "Please enter a valid number"
+                etHabitTarget.setText("5")
+                5
+            }
+            value < 1 -> {
+                etHabitTarget.error = "Habit target should be at least 1"
+                etHabitTarget.setText("1")
+                1
+            }
+            value > 50 -> {
+                etHabitTarget.error = "Habit target should not exceed 50"
+                etHabitTarget.setText("50")
+                50
+            }
+            else -> {
+                etHabitTarget.error = null
+                value
+            }
         }
     }
 
