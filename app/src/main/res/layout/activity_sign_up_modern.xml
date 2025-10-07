@@ -123,6 +123,7 @@
 
                 <!-- Password Input -->
                 <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/passwordInputLayout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="Password"
@@ -137,9 +138,9 @@
                     app:boxCornerRadiusBottomStart="16dp"
                     app:boxCornerRadiusBottomEnd="16dp"
                     style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-                    app:helperText="At least 6 characters"
+                    app:helperText="At least 8 characters with uppercase, lowercase, numbers, and special characters"
                     app:helperTextTextColor="#999999"
-                    android:layout_marginBottom="16dp">
+                    android:layout_marginBottom="8dp">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etPassword"
@@ -152,8 +153,29 @@
 
                 </com.google.android.material.textfield.TextInputLayout>
 
+                <!-- Password Strength Indicator -->
+                <TextView
+                    android:id="@+id/tvPasswordStrength"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textSize="12sp"
+                    android:textColor="#667eea"
+                    android:layout_marginBottom="4dp"
+                    android:visibility="gone" />
+
+                <!-- Password Suggestions -->
+                <TextView
+                    android:id="@+id/tvPasswordSuggestions"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textSize="11sp"
+                    android:textColor="#999999"
+                    android:layout_marginBottom="8dp"
+                    android:visibility="gone" />
+
                 <!-- Confirm Password Input -->
                 <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/confirmPasswordInputLayout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="Confirm Password"
