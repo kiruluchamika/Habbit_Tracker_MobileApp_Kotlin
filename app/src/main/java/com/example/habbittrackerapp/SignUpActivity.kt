@@ -1,7 +1,10 @@
 package com.example.habbittrackerapp
 
 import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.View
 import android.view.animation.AnimationUtils
 import android.widget.*
@@ -10,7 +13,9 @@ import androidx.cardview.widget.CardView
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.example.habbittrackerapp.auth.AuthManager
+import com.example.habbittrackerapp.utils.PasswordValidator
 import com.google.android.material.textfield.TextInputEditText
+import com.google.android.material.textfield.TextInputLayout
 
 class SignUpActivity : AppCompatActivity() {
 
@@ -25,7 +30,14 @@ class SignUpActivity : AppCompatActivity() {
     private lateinit var progressBar: ProgressBar
     private lateinit var logoSection: View
     private lateinit var formCard: CardView
-
+    
+    // Password validation components
+    private lateinit var passwordInputLayout: TextInputLayout
+    private lateinit var confirmPasswordInputLayout: TextInputLayout
+    private lateinit var tvPasswordStrength: TextView
+    private lateinit var tvPasswordSuggestions: TextView
+    private lateinit var passwordValidator: PasswordValidator
+    
     private lateinit var auth: AuthManager
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -40,10 +52,12 @@ class SignUpActivity : AppCompatActivity() {
         }
 
         auth = AuthManager(this)
+        passwordValidator = PasswordValidator()
 
         initViews()
         setupAnimations()
         setupClickListeners()
+        setupPasswordValidation()
     }
     
     private fun initViews() {
@@ -58,6 +72,12 @@ class SignUpActivity : AppCompatActivity() {
         progressBar = findViewById(R.id.progressBar)
         logoSection = findViewById(R.id.logoSection)
         formCard = findViewById(R.id.formCard)
+        
+        // Initialize password validation components
+        passwordInputLayout = findViewById(R.id.passwordInputLayout)
+        confirmPasswordInputLayout = findViewById(R.id.confirmPasswordInputLayout)
+        tvPasswordStrength = findViewById(R.id.tvPasswordStrength)
+        tvPasswordSuggestions = findViewById(R.id.tvPasswordSuggestions)
     }
     
     private fun setupAnimations() {
@@ -69,6 +89,85 @@ class SignUpActivity : AppCompatActivity() {
         val formAnim = AnimationUtils.loadAnimation(this, R.anim.form_slide_up)
         formAnim.startOffset = 300 // Start after logo animation begins
         formCard.startAnimation(formAnim)
+    }
+    
+    private fun setupPasswordValidation() {
+        // Real-time password validation
+        etPassword.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                val password = s.toString()
+                validatePasswordRealTime(password)
+            }
+            
+            override fun afterTextChanged(s: Editable?) {}
+        })
+        
+        // Confirm password validation
+        etConfirmPassword.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                val confirmPassword = s.toString()
+                val password = etPassword.text.toString()
+                validateConfirmPassword(password, confirmPassword)
+            }
+            
+            override fun afterTextChanged(s: Editable?) {}
+        })
+    }
+    
+    private fun validatePasswordRealTime(password: String) {
+        val result = passwordValidator.validate(password)
+        
+        // Update password strength indicator
+        if (password.isNotEmpty()) {
+            val strengthText = "Password Strength: ${passwordValidator.getStrengthDescription(result.strength)}"
+            tvPasswordStrength.text = strengthText
+            tvPasswordStrength.setTextColor(getColor(passwordValidator.getStrengthColor(result.strength)))
+            tvPasswordStrength.visibility = View.VISIBLE
+            
+            // Show suggestions if password is weak
+            if (result.strength <= PasswordValidator.MEDIUM && password.length >= 3) {
+                val suggestions = result.suggestions.take(3) // Show top 3 suggestions
+                if (suggestions.isNotEmpty()) {
+                    tvPasswordSuggestions.text = "Suggestions: ${suggestions.joinToString(", ")}"
+                    tvPasswordSuggestions.visibility = View.VISIBLE
+                } else {
+                    tvPasswordSuggestions.visibility = View.GONE
+                }
+            } else {
+                tvPasswordSuggestions.visibility = View.GONE
+            }
+        } else {
+            tvPasswordStrength.visibility = View.GONE
+            tvPasswordSuggestions.visibility = View.GONE
+        }
+        
+        // Update input layout error state
+        if (password.isNotEmpty() && !result.isValid) {
+            passwordInputLayout.error = result.getPrimaryError()
+            passwordInputLayout.isErrorEnabled = true
+        } else {
+            passwordInputLayout.error = null
+            passwordInputLayout.isErrorEnabled = false
+        }
+    }
+    
+    private fun validateConfirmPassword(password: String, confirmPassword: String) {
+        if (confirmPassword.isNotEmpty()) {
+            if (password != confirmPassword) {
+                confirmPasswordInputLayout.error = "Passwords do not match"
+                confirmPasswordInputLayout.isErrorEnabled = true
+            } else {
+                confirmPasswordInputLayout.error = null
+                confirmPasswordInputLayout.isErrorEnabled = false
+            }
+        } else {
+            confirmPasswordInputLayout.error = null
+            confirmPasswordInputLayout.isErrorEnabled = false
+        }
     }
     
     private fun setupClickListeners() {
@@ -85,7 +184,7 @@ class SignUpActivity : AppCompatActivity() {
             val pw = etPassword.text.toString().trim()
             val confirmPw = etConfirmPassword.text.toString().trim()
 
-            // Validation
+            // Enhanced validation
             if (name.isBlank() || email.isBlank() || pw.isBlank() || confirmPw.isBlank()) {
                 showError("Please fill all fields.")
                 return@setOnClickListener
@@ -96,8 +195,10 @@ class SignUpActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
             
-            if (pw.length < 6) {
-                showError("Password must be at least 6 characters long.")
+            // Enhanced password validation
+            val passwordResult = passwordValidator.validate(pw)
+            if (!passwordResult.isValid) {
+                showError("Password validation failed: ${passwordResult.getPrimaryError()}")
                 return@setOnClickListener
             }
             

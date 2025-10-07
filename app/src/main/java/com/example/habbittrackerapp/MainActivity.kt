@@ -315,6 +315,14 @@ class MainActivity : AppCompatActivity(), SummaryFragment.SummaryNavigationListe
                 val scheduler = ReminderScheduler(this)
                 scheduler.rescheduleAllReminders()
                 android.util.Log.d("MainActivity", "All reminders rescheduled successfully")
+                
+                // Debug: Log weekly slots count
+                val reminderStore = com.example.habbittrackerapp.data.ReminderStore(this)
+                val weeklySlots = reminderStore.getWeeklySlots()
+                android.util.Log.d("MainActivity", "📋 Found ${weeklySlots.size} weekly slots after rescheduling")
+                weeklySlots.forEach { slot ->
+                    android.util.Log.d("MainActivity", "  - ${slot.title} (Day: ${slot.dayOfWeek}, Time: ${slot.startTime}, Active: ${slot.isActive})")
+                }
             } catch (e: Exception) {
                 android.util.Log.e("MainActivity", "Error rescheduling reminders: ${e.message}")
             }

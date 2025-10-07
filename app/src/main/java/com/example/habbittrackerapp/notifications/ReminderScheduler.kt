@@ -79,9 +79,14 @@ class ReminderScheduler(private val context: Context) {
      */
     fun scheduleAllWeeklySlots() {
         val slots = reminderStore.getWeeklySlots()
+        Log.d(TAG, "📋 Found ${slots.size} weekly slots to schedule")
+        
         slots.forEach { slot ->
             if (slot.isActive) {
+                Log.d(TAG, "📋 Scheduling active slot: ${slot.title} (Day: ${slot.dayOfWeek}, Time: ${slot.startTime})")
                 scheduleWeeklySlot(slot)
+            } else {
+                Log.d(TAG, "📋 Skipping inactive slot: ${slot.title}")
             }
         }
     }
@@ -233,8 +238,11 @@ class ReminderScheduler(private val context: Context) {
      * Reschedule all active reminders
      */
     fun rescheduleAllReminders() {
+        Log.d(TAG, "🔄 Rescheduling all reminders...")
+        
         // Reschedule event reminders
         val events = reminderStore.getEventReminders()
+        Log.d(TAG, "📅 Found ${events.size} event reminders")
         events.forEach { event ->
             if (!event.isCompleted) {
                 scheduleEventReminder(event)
@@ -243,6 +251,26 @@ class ReminderScheduler(private val context: Context) {
         
         // Reschedule weekly slots
         scheduleAllWeeklySlots()
+        
+        Log.d(TAG, "✅ All reminders rescheduled successfully")
+    }
+    
+    /**
+     * Force reschedule weekly reminders (useful for debugging)
+     */
+    fun forceRescheduleWeeklyReminders() {
+        Log.d(TAG, "🔄 Force rescheduling weekly reminders...")
+        
+        // Cancel all existing weekly reminders first
+        val slots = reminderStore.getWeeklySlots()
+        slots.forEach { slot ->
+            cancelWeeklySlot(slot.id)
+        }
+        
+        // Schedule them again
+        scheduleAllWeeklySlots()
+        
+        Log.d(TAG, "✅ Weekly reminders force rescheduled")
     }
     
     /**
@@ -299,12 +327,24 @@ class ReminderScheduler(private val context: Context) {
         val hour = timeParts[0].toInt()
         val minute = timeParts[1].toInt()
         
+        Log.d(TAG, "  Current day of week: $currentDayOfWeek (Calendar format)")
+        Log.d(TAG, "  Slot day of week: ${slot.dayOfWeek} (WeeklyPlannerSlot format)")
+        
         // Calculate days until next occurrence
+        // WeeklyPlannerSlot uses: 1=Sunday, 2=Monday, ..., 7=Saturday (same as Calendar)
         var daysUntil = slot.dayOfWeek - currentDayOfWeek
-        if (daysUntil < 0 || (daysUntil == 0 && 
-            (calendar.get(Calendar.HOUR_OF_DAY) * 60 + calendar.get(Calendar.MINUTE)) >= (hour * 60 + minute - 15))) {
+        if (daysUntil < 0) {
             daysUntil += 7 // Move to next week
+        } else if (daysUntil == 0) {
+            // Same day - check if time has passed
+            val currentTimeInMinutes = calendar.get(Calendar.HOUR_OF_DAY) * 60 + calendar.get(Calendar.MINUTE)
+            val slotTimeInMinutes = hour * 60 + minute
+            if (currentTimeInMinutes >= slotTimeInMinutes) {
+                daysUntil = 7 // Move to next week
+            }
         }
+        
+        Log.d(TAG, "  Days until next occurrence: $daysUntil")
         
         calendar.add(Calendar.DAY_OF_YEAR, daysUntil)
         calendar.set(Calendar.HOUR_OF_DAY, hour)
