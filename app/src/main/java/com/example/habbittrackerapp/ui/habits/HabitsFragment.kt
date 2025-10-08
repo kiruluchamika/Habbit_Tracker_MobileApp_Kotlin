@@ -17,6 +17,7 @@ import com.example.habbittrackerapp.data.Prefs
 import com.example.habbittrackerapp.auth.AuthManager
 import com.example.habbittrackerapp.ui.reminders.RemindersFragment
 import com.example.habbittrackerapp.widget.WidgetUpdateHelper
+import com.example.habbittrackerapp.utils.HabitValidator
 import com.google.android.material.snackbar.Snackbar
 import java.text.SimpleDateFormat
 import java.util.*
@@ -26,6 +27,7 @@ class HabitsFragment : Fragment(R.layout.fragment_habits) {
     private lateinit var prefs: Prefs
     private lateinit var adapter: HabitsAdapter
     private lateinit var auth: AuthManager
+    private lateinit var habitValidator: HabitValidator
 
     private lateinit var tvWelcome: TextView
     private lateinit var tvDate: TextView
@@ -52,6 +54,7 @@ class HabitsFragment : Fragment(R.layout.fragment_habits) {
         super.onViewCreated(view, savedInstanceState)
         prefs = Prefs(requireContext())
         auth = AuthManager(requireContext())
+        habitValidator = HabitValidator()
 
         // find views
         tvWelcome = view.findViewById(R.id.tvWelcome)
@@ -343,18 +346,23 @@ class HabitsFragment : Fragment(R.layout.fragment_habits) {
             btnSaveAnother.visibility = View.GONE
         }
 
-        // Popular habit suggestions
+        // Popular habit suggestions with reasonable defaults
         val habitSuggestions = listOf(
-            "💧 Drink water" to 8,
-            "💪 Exercise" to null,
-            "📚 Read books" to null,
-            "🧘 Meditate" to null,
-            "🚶 Walk steps" to 10000,
-            "😴 Sleep early" to null,
-            "🍎 Eat fruits" to 3,
-            "✍️ Journal" to null,
-            "🎵 Practice instrument" to null,
-            "🧹 Clean house" to null
+            "💧 Drink water" to 8,           // 8 glasses per day
+            "💪 Exercise" to 1,              // 1 session per day
+            "📚 Read books" to 1,            // 1 reading session per day
+            "🧘 Meditate" to 1,              // 1 meditation session per day
+            "🚶 Walk steps" to 8000,         // 8000 steps per day (more reasonable than 10000)
+            "😴 Sleep early" to 8,           // 8 hours of sleep
+            "🍎 Eat fruits" to 3,            // 3 fruit servings per day
+            "✍️ Journal" to 1,               // 1 journal entry per day
+            "🎵 Practice instrument" to 1,   // 1 practice session per day
+            "🧹 Clean house" to 1,           // 1 cleaning session per day
+            "💊 Take medication" to 2,       // 2 doses per day (more reasonable than 10000)
+            "🏃 Run" to 1,                   // 1 run per day
+            "🧠 Study" to 2,                 // 2 study sessions per day
+            "🍽️ Cook healthy meals" to 1,    // 1 cooking session per day
+            "📱 Limit screen time" to 2      // 2 hours of screen time
         )
 
         habitSuggestions.forEach { (habitName, defaultTarget) ->
@@ -420,14 +428,57 @@ class HabitsFragment : Fragment(R.layout.fragment_habits) {
             }
         }
 
-        // Custom target input listener
+        // Real-time validation for title
+        etTitle.addTextChangedListener(object : android.text.TextWatcher {
+            override fun afterTextChanged(s: android.text.Editable?) {
+                val title = s?.toString()?.trim() ?: ""
+                val titleResult = habitValidator.validateTitle(title)
+                
+                if (title.isNotEmpty() && !titleResult.isValid) {
+                    tilTitle.error = titleResult.error
+                } else {
+                    tilTitle.error = null
+                }
+            }
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+        })
+
+        // Custom target input listener with real-time validation
         etTarget.addTextChangedListener(object : android.text.TextWatcher {
             override fun afterTextChanged(s: android.text.Editable?) {
                 val inputTarget = s?.toString()?.toIntOrNull()
+                val title = etTitle.text.toString().trim()
+                
                 if (inputTarget != null) {
                     updateTargetChipSelection(chipGroupTargets, inputTarget)
+                    
+                    // Real-time target validation
+                    val targetResult = habitValidator.validateTarget(title, inputTarget)
+                    if (!targetResult.isValid) {
+                        tilTarget.error = targetResult.error
+                        // Show suggestions
+                        val suggestions = habitValidator.getTargetSuggestions(title)
+                        if (suggestions.isNotEmpty()) {
+                            tilTarget.helperText = "Suggestions: ${suggestions.joinToString(", ")}"
+                            tilTarget.setHelperTextColor(android.content.res.ColorStateList.valueOf(
+                                ContextCompat.getColor(requireContext(), android.R.color.holo_orange_dark)
+                            ))
+                        }
+                    } else {
+                        tilTarget.error = null
+                        tilTarget.helperText = "Leave empty for simple yes/no habits"
+                        tilTarget.setHelperTextColor(android.content.res.ColorStateList.valueOf(
+                            ContextCompat.getColor(requireContext(), R.color.modern_text_secondary)
+                        ))
+                    }
                 } else {
                     chipGroupTargets.clearCheck()
+                    tilTarget.error = null
+                    tilTarget.helperText = "Leave empty for simple yes/no habits"
+                    tilTarget.setHelperTextColor(android.content.res.ColorStateList.valueOf(
+                        ContextCompat.getColor(requireContext(), R.color.modern_text_secondary)
+                    ))
                 }
             }
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
@@ -454,17 +505,45 @@ class HabitsFragment : Fragment(R.layout.fragment_habits) {
         val title = etTitle.text.toString().trim()
         val target = etTarget.text.toString().trim().toIntOrNull()
         
-        // Get the TextInputLayout for error display
+        // Get the TextInputLayouts for error display
         val tilTitle = etTitle.parent.parent as com.google.android.material.textfield.TextInputLayout
+        val tilTarget = etTarget.parent.parent as com.google.android.material.textfield.TextInputLayout
         
         // Clear any previous errors
         tilTitle.error = null
+        tilTarget.error = null
         
-        if (title.isEmpty()) {
-            tilTitle.error = "Habit title is required"
-            etTitle.requestFocus()
+        // Use comprehensive validation
+        val validationResult = habitValidator.validateHabit(title, target)
+        
+        if (!validationResult.isValid) {
+            // Show appropriate errors
+            if (validationResult.titleError != null) {
+                tilTitle.error = validationResult.titleError
+                etTitle.requestFocus()
+            }
+            if (validationResult.targetError != null) {
+                tilTarget.error = validationResult.targetError
+                etTarget.requestFocus()
+            }
+            
+            // Show suggestions if available
+            if (validationResult.suggestions.isNotEmpty()) {
+                val suggestions = validationResult.suggestions.joinToString(", ")
+                tilTarget.helperText = "Suggestions: $suggestions"
+                tilTarget.setHelperTextColor(android.content.res.ColorStateList.valueOf(
+                    ContextCompat.getColor(requireContext(), android.R.color.holo_orange_dark)
+                ))
+            }
+            
             return false
         }
+        
+        // Clear helper text if validation passes
+        tilTarget.helperText = "Leave empty for simple yes/no habits"
+        tilTarget.setHelperTextColor(android.content.res.ColorStateList.valueOf(
+            ContextCompat.getColor(requireContext(), R.color.modern_text_secondary)
+        ))
         
         if (toEdit == null) {
             items.add(

@@ -214,3 +214,4 @@ data class PasswordValidationResult(
      */
     fun getAllSuggestions(): String = suggestions.joinToString("\n")
 }
+
