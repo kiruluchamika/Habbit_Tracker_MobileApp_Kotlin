@@ -94,4 +94,5 @@ app/
 
 ### 🌟 Download APK
 - ✅ **APK LINK** – [Download Digi-Care V1.8 ](https://mysliit-my.sharepoint.com/:u:/g/personal/it23700956_my_sliit_lk/EVY4T1SAm6NEujsKvZOXpdYBqBqmvU8wOKznPaIqgvmXaw?e=A93TL9)
+- This APK is a demo build for testing purposes (not published on Play Store).
  ---
