@@ -7,6 +7,9 @@ import android.view.View
 import android.widget.*
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.ItemTouchHelper
+import androidx.lifecycle.lifecycleScope
+import com.example.habbittrackerapp.database.repositories.MoodEntryRepository
+import kotlinx.coroutines.launch
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.habbittrackerapp.R
@@ -22,6 +25,7 @@ class MoodFragment : Fragment(R.layout.fragment_mood) {
 
     private lateinit var store: MoodStore
     private lateinit var adapter: MoodAdapter
+    private lateinit var repo: MoodEntryRepository
 
     private lateinit var header: View
     private lateinit var tvDate: TextView
@@ -42,7 +46,8 @@ class MoodFragment : Fragment(R.layout.fragment_mood) {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        store = MoodStore(requireContext())
+    store = MoodStore(requireContext())
+    repo = MoodEntryRepository(requireContext())
 
         // views
         header = view.findViewById(R.id.header)
@@ -269,6 +274,7 @@ class MoodFragment : Fragment(R.layout.fragment_mood) {
                     tags = selectedTags
                 )
                 entries = store.add(entry, store.loadSettings().singleEntryPerDay)
+                viewLifecycleOwner.lifecycleScope.launch { repo.upsert(entry) }
                 // update presets (last3)
                 settings = store.loadSettings()
                 settings.last3Emojis.remove(selectedEmoji)
@@ -284,12 +290,15 @@ class MoodFragment : Fragment(R.layout.fragment_mood) {
                         refreshUI()
                     }.show()
             } else {
-                store.update(editing.id) {
+                val updated = store.update(editing.id) {
                     it.emoji = selectedEmoji
                     it.score = score
                     it.note = note
                     if (cbRetro.isChecked) it.date = selectedDate
                     it.tags = selectedTags
+                }
+                updated?.let { u ->
+                    viewLifecycleOwner.lifecycleScope.launch { repo.upsert(u) }
                 }
                 entries = store.load()
                 Snackbar.make(requireView(), "Mood updated", Snackbar.LENGTH_LONG)
@@ -315,7 +324,8 @@ class MoodFragment : Fragment(R.layout.fragment_mood) {
             score = store.emojiToScore(emoji),
             source = "preset"
         )
-        entries = store.add(e, store.loadSettings().singleEntryPerDay)
+    entries = store.add(e, store.loadSettings().singleEntryPerDay)
+    viewLifecycleOwner.lifecycleScope.launch { repo.upsert(e) }
         refreshUI()
         Snackbar.make(requireView(), "Logged $emoji", Snackbar.LENGTH_SHORT)
             .setAction("UNDO") { store.delete(e.id); entries = store.load(); refreshUI() }
@@ -343,12 +353,14 @@ class MoodFragment : Fragment(R.layout.fragment_mood) {
     private fun confirmDelete(e:  MoodEntry) {
         val removed = store.delete(e.id)
         if (removed != null) {
+            viewLifecycleOwner.lifecycleScope.launch { repo.deleteById(removed.id) }
             entries = store.load()
             refreshUI()
             Snackbar.make(requireView(), "Deleted", Snackbar.LENGTH_LONG)
                 .setAction("UNDO") {
                     entries = store.load().toMutableList().apply { add(0, removed) }
                     store.save(entries)
+                    viewLifecycleOwner.lifecycleScope.launch { repo.upsert(removed) }
                     refreshUI()
                 }.show()
         }

@@ -10,10 +10,14 @@ import com.example.habbittrackerapp.data.HydrationEntry
 import com.example.habbittrackerapp.data.HydrationSettings
 import com.example.habbittrackerapp.data.HydrationStore
 import com.example.habbittrackerapp.hydration.HydrationReminderWorker
+import androidx.lifecycle.lifecycleScope
+import com.example.habbittrackerapp.database.repositories.HydrationRecordRepository
+import kotlinx.coroutines.launch
 
 class HydrationFragment : Fragment(R.layout.fragment_hydration) {
 
     private lateinit var store: HydrationStore
+    private lateinit var repo: HydrationRecordRepository
     private lateinit var tvGoal: TextView
     private lateinit var tvConsumed: TextView
     private lateinit var btnAdd250: Button
@@ -22,7 +26,8 @@ class HydrationFragment : Fragment(R.layout.fragment_hydration) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         
-        store = HydrationStore(requireContext())
+    store = HydrationStore(requireContext())
+    repo = HydrationRecordRepository(requireContext())
         
         tvGoal = view.findViewById(R.id.tvGoal)
         tvConsumed = view.findViewById(R.id.tvConsumed)
@@ -51,6 +56,10 @@ class HydrationFragment : Fragment(R.layout.fragment_hydration) {
     fun addWater(ml: Int) {
         val entry = HydrationEntry(amount = ml)
         store.saveEntry(entry)
+        // Mirror to DB in background
+        viewLifecycleOwner.lifecycleScope.launch {
+            repo.add(entry)
+        }
         refreshUI()
         
         val todayTotal = store.getTodayTotal()

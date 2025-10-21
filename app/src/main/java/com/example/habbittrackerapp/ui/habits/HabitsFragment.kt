@@ -8,6 +8,7 @@ import android.view.View
 import android.widget.*
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -18,6 +19,7 @@ import com.example.habbittrackerapp.auth.AuthManager
 import com.example.habbittrackerapp.ui.reminders.RemindersFragment
 import com.example.habbittrackerapp.widget.WidgetUpdateHelper
 import com.google.android.material.snackbar.Snackbar
+import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -26,6 +28,7 @@ class HabitsFragment : Fragment(R.layout.fragment_habits) {
     private lateinit var prefs: Prefs
     private lateinit var adapter: HabitsAdapter
     private lateinit var auth: AuthManager
+    private lateinit var habitRepo: com.example.habbittrackerapp.database.repositories.HabitRepository
 
     private lateinit var tvWelcome: TextView
     private lateinit var tvDate: TextView
@@ -52,6 +55,7 @@ class HabitsFragment : Fragment(R.layout.fragment_habits) {
         super.onViewCreated(view, savedInstanceState)
         prefs = Prefs(requireContext())
         auth = AuthManager(requireContext())
+    habitRepo = com.example.habbittrackerapp.database.repositories.HabitRepository(requireContext())
 
         // find views
         tvWelcome = view.findViewById(R.id.tvWelcome)
@@ -196,6 +200,10 @@ class HabitsFragment : Fragment(R.layout.fragment_habits) {
     private fun saveFromItemsAndRefresh() {
         // keep existing order; just persist items
         prefs.saveHabits(items)
+        // Mirror to DB in background
+        viewLifecycleOwner.lifecycleScope.launch {
+            habitRepo.upsertAll(items)
+        }
         refreshUI()
     }
 
@@ -205,6 +213,10 @@ class HabitsFragment : Fragment(R.layout.fragment_habits) {
         ordered.forEachIndexed { index, habit -> habit.order = index }
         items.clear(); items.addAll(ordered)
         prefs.saveHabits(items)
+        // Mirror to DB in background
+        viewLifecycleOwner.lifecycleScope.launch {
+            habitRepo.upsertAll(items)
+        }
         refreshUI()
     }
 

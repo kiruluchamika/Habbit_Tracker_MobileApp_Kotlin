@@ -12,8 +12,13 @@ import androidx.cardview.widget.CardView
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.example.habbittrackerapp.auth.AuthManager
+import com.example.habbittrackerapp.database.DataSync
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class SignInActivity : AppCompatActivity() {
 
@@ -107,13 +112,18 @@ class SignInActivity : AppCompatActivity() {
 
             if (auth.login(email, pw)) {
                 auth.setRemembered(cbRemember.isChecked)
-                Toast.makeText(this, "Welcome back, ${auth.name() ?: "User"}!", Toast.LENGTH_SHORT).show()
                 
-                // Success transition
-                val intent = Intent(this, MainActivity::class.java)
-                startActivity(intent)
-                overridePendingTransition(R.anim.fade_in_fast, R.anim.fade_out_fast)
-                finish()
+                // Sync DB to prefs in background before launching MainActivity
+                CoroutineScope(Dispatchers.Main).launch {
+                    DataSync.onUserSwitched(this@SignInActivity, email)
+                    
+                    Toast.makeText(this@SignInActivity, "Welcome back, ${auth.name() ?: "User"}!", Toast.LENGTH_SHORT).show()
+                    
+                    val intent = Intent(this@SignInActivity, MainActivity::class.java)
+                    startActivity(intent)
+                    overridePendingTransition(R.anim.fade_in_fast, R.anim.fade_out_fast)
+                    finish()
+                }
             } else {
                 showError("Invalid credentials. Create an account or try again.")
                 
